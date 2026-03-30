@@ -33,6 +33,22 @@
 - ✅ **技术栈分析** - 热门技术需求量与平均薪资双轴对比
 - ✅ **统计概览** - 总职位数、平均薪资、覆盖公司数等关键指标
 
+### 数据挖掘 (Phase 2)
+- 🤖 **K-Means聚类分析** - 职位类型自动分类
+- 📊 **XGBoost薪资预测** - R² > 0.8的预测模型
+- 🔍 **异常检测** - 识别异常薪资数据
+- 💡 **智能推荐** - 基于相似度推荐职位
+
+### 高级可视化 (Phase 2)
+- 🗺️ **中国地图热力图** - 全国薪资分布可视化
+- 🕸️ **技能关联网络** - 力导向图展示技能关联
+
+### AI智能功能 (Phase 3)
+- 🧠 **BERT语义匹配** - 智能职位推荐
+- 📈 **Prophet趋势预测** - 技术需求趋势预测
+- 💰 **薪资谈判建议** - 基于市场数据的薪资建议
+- 🎯 **职业路径规划** - 个性化职业发展建议
+
 ### 技术特点
 - 🎨 **现代化UI设计** - 深色科技风主题，玻璃拟态卡片效果
 - 📱 **响应式布局** - 完美适配桌面、平板、手机
@@ -142,6 +158,40 @@ python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 |------|------|------|
 | GET | `/api/v1/data/filters` | 筛选器选项 |
 | GET | `/api/v1/data/jobs` | 职位列表（分页+筛选） |
+
+### 数据挖掘接口 (Phase 2)
+
+| 接口 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/v1/mining/cluster` | K-Means聚类分析 |
+| POST | `/api/v1/mining/predict` | 薪资预测 |
+| GET | `/api/v1/mining/model-info` | 模型信息 |
+| POST | `/api/v1/mining/recommend` | 职位推荐 |
+| POST | `/api/v1/mining/anomalies` | 异常检测 |
+| GET | `/api/v1/mining/insights` | 数据洞察 |
+
+### V2.0高级功能接口 (Phase 2)
+
+| 接口 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/v2/overview` | 统计概览v2 |
+| GET | `/api/v2/companies` | 公司列表 |
+| GET | `/api/v2/skills` | 技能列表 |
+| POST | `/api/v2/jobs/filter` | 职位筛选 |
+| GET | `/api/v2/map/heatmap` | 中国地图热力图数据 |
+| POST | `/api/v2/predict/salary-v2` | XGBoost薪资预测 |
+| GET | `/api/v2/skills/network` | 技能关联网络 |
+
+### V3.0智能功能接口 (Phase 3)
+
+| 接口 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/v3/match/jobs` | BERT语义匹配职位 |
+| POST | `/api/v3/recommend/for-resume` | 简历职位推荐 |
+| GET | `/api/v3/trends/forecast` | Prophet趋势预测 |
+| GET | `/api/v3/trends/insights` | 技术趋势洞察 |
+| GET | `/api/v3/recommend/salary-negotiation` | 薪资谈判建议 |
+| GET | `/api/v3/recommend/career-path` | 职业路径推荐 |
 
 📖 **完整API文档**: http://localhost:8000/docs
 
