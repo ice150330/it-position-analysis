@@ -1,0 +1,78 @@
+.dashboard {
+  animation: fadeInUp 0.6s ease;
+}
+
+.stats-row {
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: rgba(0, 212, 255, 0.3) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1);
+}
+
+.stat-card .ant-statistic-title {
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.stat-card .ant-statistic-content {
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+.charts-row {
+  margin-bottom: 24px;
+}
+
+.chart-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease;
+}
+
+.chart-card:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: rgba(0, 212, 255, 0.2) !important;
+}
+
+.chart-card .ant-card-head {
+  background: transparent;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.chart-card .ant-card-head-title {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-card .ant-card-body {
+  padding: 16px;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .stats-row {
+    margin-bottom: 16px;
+  }
+  
+  .charts-row {
+    margin-bottom: 16px;
+  }
+  
+  .chart-card .ant-card-body {
+    padding: 12px;
+  }
+}
