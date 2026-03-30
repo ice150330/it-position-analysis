@@ -123,28 +123,53 @@ class BERTMatcher:
             # BERT语义匹配
             query_embedding = self.model.encode([query])
             similarities = util.cos_sim(query_embedding, self.job_embeddings)[0]
-            top_indices = np.argsort(similarities.numpy())[-top_k:][::-1]
+            
+            # 修复: 正确转换tensor为numpy数组
+            if hasattr(similarities, 'numpy'):
+                similarities_np = similarities.numpy()
+            elif hasattr(similarities, 'cpu'):
+                similarities_np = similarities.cpu().numpy()
+            else:
+                similarities_np = np.array(similarities)
+            
+            top_indices = np.argsort(similarities_np)[-top_k:][::-1]
+            
+            results = []
+            for idx in top_indices:
+                job = self.jobs_data[idx]
+                similarity = float(similarities_np[idx])
+                
+                results.append({
+                    "id": job["id"],
+                    "job_name": job["job_name"],
+                    "company_name": job["company_name"],
+                    "area": job["area"],
+                    "salary_avg": job["salary_avg"],
+                    "job_exp": job["job_exp_clean"],
+                    "similarity": round(similarity, 3),
+                    "job_href": job["job_href"]
+                })
         else:
             # TF-IDF备选
             query_vec = self.tfidf_vectorizer.transform([query])
             similarities = cosine_similarity(query_vec, self.tfidf_matrix)[0]
             top_indices = np.argsort(similarities)[-top_k:][::-1]
-        
-        results = []
-        for idx in top_indices:
-            job = self.jobs_data[idx]
-            similarity = float(similarities[idx]) if BERT_AVAILABLE else float(similarities[idx])
             
-            results.append({
-                "id": job["id"],
-                "job_name": job["job_name"],
-                "company_name": job["company_name"],
-                "area": job["area"],
-                "salary_avg": job["salary_avg"],
-                "job_exp": job["job_exp_clean"],
-                "similarity": round(similarity, 3),
-                "job_href": job["job_href"]
-            })
+            results = []
+            for idx in top_indices:
+                job = self.jobs_data[idx]
+                similarity = float(similarities[idx])
+                
+                results.append({
+                    "id": job["id"],
+                    "job_name": job["job_name"],
+                    "company_name": job["company_name"],
+                    "area": job["area"],
+                    "salary_avg": job["salary_avg"],
+                    "job_exp": job["job_exp_clean"],
+                    "similarity": round(similarity, 3),
+                    "job_href": job["job_href"]
+                })
         
         return results
     

@@ -35,20 +35,23 @@ class TrendForecaster:
         self.forecast_path = self.model_dir / "trend_forecasts.pkl"
     
     def _get_skill_trends(self, skill: str, months: int = 12) -> pd.DataFrame:
-        """获取技能历史趋势数据"""
+        """获取技能历史趋势数据 - 使用真实日期"""
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        # 按月份统计职位数量（简化处理，使用id排序模拟时间）
+        # 按月份统计职位数量（使用真实date字段）
         cursor.execute("""
             SELECT 
-                CAST(id / 2000 AS INTEGER) as month_bucket,
+                strftime('%Y-%m', date) as month,
                 COUNT(*) as job_count,
                 ROUND(AVG(salary_avg), 0) as avg_salary
             FROM jobs
-            WHERE job_name LIKE ?
-            GROUP BY month_bucket
-            ORDER BY month_bucket
+            WHERE job_name LIKE ? 
+                AND date IS NOT NULL 
+                AND date != ''
+                AND salary_avg > 0
+            GROUP BY strftime('%Y-%m', date)
+            ORDER BY month
         """, (f"%{skill}%",))
         
         rows = cursor.fetchall()
@@ -56,11 +59,13 @@ class TrendForecaster:
         
         # 构建DataFrame
         data = []
-        base_date = datetime(2024, 1, 1)
-        
         for row in rows:
-            month_bucket = row['month_bucket']
-            date = base_date + timedelta(days=30 * month_bucket)
+            date_str = row['month']
+            # 将YYYY-MM格式转换为日期
+            try:
+                date = datetime.strptime(date_str + '-01', '%Y-%m-%d')
+            except:
+                continue
             
             data.append({
                 'ds': date,
@@ -70,7 +75,7 @@ class TrendForecaster:
         
         df = pd.DataFrame(data)
         
-        # 如果数据太少，生成模拟数据
+        # 如果真实数据不足，使用模拟数据补充
         if len(df) < 6:
             df = self._generate_mock_data(skill, months)
         
