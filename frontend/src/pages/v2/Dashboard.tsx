@@ -13,6 +13,7 @@ import CityRanking from './components/CityRanking';
 import TechCloud from './components/TechCloud';
 import ChinaMap from '../../components/v2/ChinaMap';
 import SkillNetwork from '../../components/v2/SkillNetwork';
+import SmartRecommendation from '../../components/v2/SmartRecommendation';
 import styles from './Dashboard.module.css';
 
 /**
@@ -189,13 +190,11 @@ const Dashboard: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.6 }}
           >
             <ChartCard
-              title="公司规模分布"
-              height={400}
+              title="AI智能推荐"
+              height={600}
               glowColor="orange"
             >
-              <div className={styles.chartPlaceholder}>
-                <p>饼图/环形图展示</p>
-              </div>
+              <SmartRecommendation />
             </ChartCard>
           </motion.div>
         </Col>
