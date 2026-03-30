@@ -6,6 +6,7 @@ import {
   RiseOutlined,
   CodeOutlined,
   RobotOutlined,
+  GlobalOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation } from 'react-router-dom';
 import './Sidebar.css';
@@ -41,6 +42,11 @@ const menuItems = [
     key: '/mining',
     icon: <RobotOutlined />,
     label: <Link to="/mining">数据挖掘</Link>,
+  },
+  {
+    key: '/v2/dashboard',
+    icon: <GlobalOutlined />,
+    label: <Link to="/v2/dashboard">多维数据</Link>,
   },
 ];
 

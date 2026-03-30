@@ -11,22 +11,31 @@ import {
 import { StatCard, ChartCard } from '../../components/v2/GlassCard';
 import CityRanking from './components/CityRanking';
 import TechCloud from './components/TechCloud';
+import ChinaMap from '../../components/v2/ChinaMap';
+import SkillNetwork from '../../components/v2/SkillNetwork';
 import styles from './Dashboard.module.css';
 
 /**
  * 数据大屏首页 v2.0
- * 核心特性: 沉浸式布局、实时数据、地图热力图
+ * 核心特性: 沉浸式布局、实时数据、地图热力图、技能网络
  */
 const Dashboard: React.FC = () => {
   const [overviewData, setOverviewData] = useState<any>(null);
+  const [mapData, setMapData] = useState<any[]>([]);
+  const [skillNetworkData, setSkillNetworkData] = useState<any>({ nodes: [], edges: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // 加载概览数据
-    fetch('/api/v2/overview')
-      .then(res => res.json())
-      .then(data => {
-        setOverviewData(data);
+    Promise.all([
+      fetch('/api/v2/overview').then(res => res.json()),
+      fetch('/api/v2/map/heatmap').then(res => res.json()),
+      fetch('/api/v2/skills/network?center=Python&depth=1').then(res => res.json()),
+    ])
+      .then(([overview, map, network]) => {
+        setOverviewData(overview);
+        setMapData(map.data || []);
+        setSkillNetworkData(network);
         setLoading(false);
       })
       .catch(err => {
@@ -34,6 +43,11 @@ const Dashboard: React.FC = () => {
         setLoading(false);
       });
   }, []);
+
+  const handleCityClick = (city: string) => {
+    console.log('点击城市:', city);
+    // 可以在这里添加城市详情弹窗
+  };
 
   if (loading) {
     return (
@@ -126,14 +140,11 @@ const Dashboard: React.FC = () => {
                 </span>
               }
             >
-              <div className={styles.mapPlaceholder}>
-                <div className={styles.mapComingSoon}>
-                  <EnvironmentOutlined className={styles.mapIcon} />
-                  <h3>中国地图热力图</h3>
-                  <p>使用 ECharts-GL / 阿里 L7 实现</p>
-                  <p className={styles.mapNote}>正在集成地理可视化组件...</p>
-                </div>
-              </div>
+              <ChinaMap 
+                data={mapData} 
+                metric="avg_salary" 
+                onCityClick={handleCityClick}
+              />
             </ChartCard>
           </motion.div>
         </Col>
@@ -159,13 +170,15 @@ const Dashboard: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.5 }}
           >
             <ChartCard
-              title="经验薪资成长曲线"
-              height={300}
+              title="技能关联网络"
+              height={400}
               glowColor="purple"
             >
-              <div className={styles.chartPlaceholder}>
-                <p>经验 vs 薪资 双轴图</p>
-              </div>
+              <SkillNetwork 
+                nodes={skillNetworkData.nodes || []}
+                edges={skillNetworkData.edges || []}
+                center={skillNetworkData.center || 'Python'}
+              />
             </ChartCard>
           </motion.div>
         </Col>
@@ -177,7 +190,7 @@ const Dashboard: React.FC = () => {
           >
             <ChartCard
               title="公司规模分布"
-              height={300}
+              height={400}
               glowColor="orange"
             >
               <div className={styles.chartPlaceholder}>
