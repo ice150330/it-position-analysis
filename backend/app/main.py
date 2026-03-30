@@ -40,9 +40,14 @@ async def root():
 async def health():
     return {"status": "ok"}
 
-# 前端路由支持
+# 前端路由支持 - 排除API路径
 @app.get("/{full_path:path}")
 async def catch_all(full_path: str):
+    # 如果是API请求，不处理
+    if full_path.startswith("api/"):
+        return {"message": "API endpoint not found", "docs": "/docs"}
+    
+    # 返回前端index.html让React Router处理
     if frontend_dist.exists():
         index_file = frontend_dist / "index.html"
         if index_file.exists():
