@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card } from 'antd';
 import { motion } from 'framer-motion';
 import styles from './GlassCard.module.css';
 

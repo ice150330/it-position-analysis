@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GlassCard } from '../../../components/v2/GlassCard';
+import GlassCard from '../../../components/v2/GlassCard';
 import { CodeOutlined, RocketOutlined, StarOutlined } from '@ant-design/icons';
 import styles from './TechCloud.module.css';
 

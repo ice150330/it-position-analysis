@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GlassCard } from '../../../components/v2/GlassCard';
-import { TrophyOutlined, FireOutlined, RiseOutlined } from '@ant-design/icons';
+import GlassCard from '../../../components/v2/GlassCard';
+import { TrophyOutlined, FireOutlined } from '@ant-design/icons';
 import styles from './CityRanking.module.css';
 
 interface CityData {

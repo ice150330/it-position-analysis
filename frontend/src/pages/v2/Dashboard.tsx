@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { Row, Col } from 'antd';
 import { 
   DashboardOutlined, 
-  EnvironmentOutlined, 
-  CodeOutlined,
+  EnvironmentOutlined,
   RiseOutlined,
   TeamOutlined,
   FireOutlined
