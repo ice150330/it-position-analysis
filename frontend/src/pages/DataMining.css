@@ -1,0 +1,78 @@
+.mining-page {
+  animation: fadeIn 0.5s ease;
+}
+
+.mining-nav {
+  background: linear-gradient(135deg, #f0f9ff, #faf5ff);
+}
+
+.mining-nav-item {
+  padding: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 8px;
+}
+
+.mining-nav-item:hover {
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.mining-nav-item.active {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+}
+
+.mining-nav-item.active .nav-desc {
+  color: rgba(255,255,255,0.8);
+}
+
+.nav-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.nav-desc {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.mining-card {
+  min-height: 500px;
+}
+
+.predict-result {
+  margin-top: 24px;
+  padding: 24px;
+  background: linear-gradient(135deg, #eff6ff, #faf5ff);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.result-title {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.result-salary {
+  font-size: 36px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.result-confidence {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #10b981;
+}
+
+.anomaly-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

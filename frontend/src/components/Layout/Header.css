@@ -1,0 +1,46 @@
+.app-header {
+  background: #fff !important;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.collapse-btn {
+  font-size: 16px;
+  color: #64748b;
+}
+
+.collapse-btn:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-btn {
+  color: #64748b;
+  font-size: 18px;
+}
+
+.header-btn:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}

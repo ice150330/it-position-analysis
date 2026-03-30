@@ -1,0 +1,18 @@
+.main-layout {
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.content-layout {
+  background: #f8fafc;
+}
+
+.main-content {
+  margin: 24px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  min-height: calc(100vh - 112px);
+  overflow: auto;
+}
