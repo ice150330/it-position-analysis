@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
-from app.routers import analysis, data, mining, v2_core
+from app.routers import analysis, data, mining, v2_core, v2_advanced
 
 app = FastAPI(
     title="IT岗位招聘数据分析平台",
@@ -25,6 +25,7 @@ app.include_router(analysis.router, prefix="/api/v1/analysis", tags=["分析"])
 app.include_router(data.router, prefix="/api/v1/data", tags=["数据"])
 app.include_router(mining.router, tags=["数据挖掘"])
 app.include_router(v2_core.router, tags=["v2.0核心API"])
+app.include_router(v2_advanced.router, tags=["v2.0高级功能"])
 
 # 静态文件服务 - 生产环境
 frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
