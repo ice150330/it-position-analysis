@@ -1,5 +1,5 @@
 #!/bin/bash
-# 一键启动脚本
+# 一键启动脚本 - 生产模式
 
 echo "🚀 启动 IT岗位招聘数据分析平台..."
 
@@ -9,29 +9,41 @@ if ! command -v python3 &> /dev/null; then
     exit 1
 fi
 
-# 安装后端依赖
-echo "📦 安装后端依赖..."
+# 检查后端依赖
+echo "📦 检查后端依赖..."
 cd backend
-pip install -q -r requirements.txt
+python3 -c "import fastapi, uvicorn, pandas" 2>/dev/null || {
+    echo "正在安装依赖..."
+    pip install --break-system-packages -q pandas numpy fastapi uvicorn pydantic python-multipart 2>/dev/null || pip install -q pandas numpy fastapi uvicorn pydantic python-multipart
+}
 
-# 初始化数据库
-echo "🗄️ 初始化数据库..."
 cd ..
-python3 scripts/init_db.py
 
-# 启动后端服务
-echo "🔥 启动后端服务 (http://localhost:8000)..."
-cd backend
-python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &
-BACKEND_PID=$!
+# 检查数据库
+echo "🗄️ 检查数据库..."
+if [ ! -f "backend/database/jobs.db" ]; then
+    echo "初始化数据库..."
+    python3 scripts/init_db.py
+fi
 
+# 检查前端构建
+echo "🎨 检查前端构建..."
+if [ ! -d "frontend/dist" ]; then
+    echo "构建前端..."
+    cd frontend
+    npm install 2>/dev/null
+    npm run build 2>/dev/null
+    cd ..
+fi
+
+# 启动服务
 echo ""
-echo "✅ 后端服务已启动!"
-echo "📊 API文档: http://localhost:8000/docs"
-echo "🔍 健康检查: http://localhost:8000/health"
+echo "🔥 启动服务..."
+echo "   访问地址: http://localhost:8000"
+echo "   API文档: http://localhost:8000/docs"
 echo ""
 echo "按 Ctrl+C 停止服务"
+echo ""
 
-# 等待中断
-trap "kill $BACKEND_PID; exit" INT
-wait
+cd backend
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000

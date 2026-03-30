@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 from app.routers import analysis, data
 
 app = FastAPI(
@@ -21,10 +24,26 @@ app.add_middleware(
 app.include_router(analysis.router, prefix="/api/v1/analysis", tags=["分析"])
 app.include_router(data.router, prefix="/api/v1/data", tags=["数据"])
 
+# 静态文件服务 - 生产环境
+frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
+if frontend_dist.exists():
+    app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="assets")
+
 @app.get("/")
 async def root():
+    if frontend_dist.exists():
+        return FileResponse(frontend_dist / "index.html")
     return {"message": "IT岗位招聘数据分析平台 API", "docs": "/docs"}
 
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+# 前端路由支持
+@app.get("/{full_path:path}")
+async def catch_all(full_path: str):
+    if frontend_dist.exists():
+        index_file = frontend_dist / "index.html"
+        if index_file.exists():
+            return FileResponse(index_file)
+    return {"message": "API服务运行中", "docs": "/docs"}
