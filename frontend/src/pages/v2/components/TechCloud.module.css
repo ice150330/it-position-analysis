@@ -1,0 +1,93 @@
+/* 技术云图样式 */
+
+.cloudContainer {
+  padding: 8px 0;
+}
+
+/* 顶部统计 */
+.techStats {
+  display: flex;
+  justify-content: space-around;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: rgba(0, 212, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(0, 212, 255, 0.1);
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.statItem svg {
+  color: #00d4ff;
+}
+
+/* 词云容器 */
+.wordCloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 16px 8px;
+  min-height: 200px;
+  align-content: flex-start;
+}
+
+/* 技术标签 */
+.techTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+.techTag:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-color: rgba(0, 212, 255, 0.3);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+}
+
+/* TOP3 技术高亮 */
+.topTech {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(124, 58, 237, 0.2));
+  border-color: rgba(0, 212, 255, 0.3);
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.15);
+}
+
+.techIcon {
+  font-size: 0.8em;
+}
+
+.techName {
+  white-space: nowrap;
+}
+
+.starIcon {
+  font-size: 12px;
+  color: #fbbf24;
+  margin-left: 4px;
+}
+
+/* 底部提示 */
+.cloudHint {
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cloudHint span {
+  font-size: 12px;
+  color: #64748b;
+}

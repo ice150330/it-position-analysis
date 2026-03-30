@@ -1,0 +1,140 @@
+/* 城市排行样式 */
+
+.rankingList {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+/* 滚动条样式 */
+.rankingList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rankingList::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+}
+
+.rankingList::-webkit-scrollbar-thumb {
+  background: rgba(0, 212, 255, 0.3);
+  border-radius: 2px;
+}
+
+.rankingItem {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.rankingItem:last-child {
+  border-bottom: none;
+}
+
+/* 排名标识 */
+.rankBadge {
+  width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rankIcon {
+  font-size: 20px;
+}
+
+.rankIcon.gold {
+  color: #fbbf24;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5));
+}
+
+.rankIcon.silver {
+  color: #94a3b8;
+  filter: drop-shadow(0 0 8px rgba(148, 163, 184, 0.5));
+}
+
+.rankIcon.bronze {
+  color: #f97316;
+  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.5));
+}
+
+.rankNumber {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* 城市信息 */
+.cityInfo {
+  flex: 1;
+  margin: 0 12px;
+}
+
+.cityName {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 6px;
+}
+
+.cityBar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cityBarFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+/* 统计数据 */
+.cityStats {
+  text-align: right;
+  min-width: 80px;
+}
+
+.jobCount {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 4px;
+}
+
+.jobCount svg {
+  color: #f59e0b;
+  margin-right: 4px;
+}
+
+/* 热度标签 */
+.heatTag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.heatSuper {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.heatHot {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.heatWarm {
+  background: rgba(0, 212, 255, 0.2);
+  color: #00d4ff;
+}
+
+.heatNormal {
+  background: rgba(100, 116, 139, 0.2);
+  color: #64748b;
+}
