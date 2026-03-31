@@ -41,7 +41,7 @@ class DataMiningService:
         
         # 特征工程 - 使用统一的FeatureEncoder
         df['exp_numeric'] = df['job_exp_clean'].apply(FeatureEncoder.encode_experience)
-        df['edu_numeric'] = df['job_deu'].apply(FeatureEncoder.encode_education)
+        df['edu_numeric'] = df['job_edu'].apply(FeatureEncoder.encode_education)
         
         # 选择特征
         features = df[['salary_avg', 'exp_numeric', 'edu_numeric']].fillna(0)
@@ -106,7 +106,7 @@ class DataMiningService:
         
         # 特征工程 - 使用统一的FeatureEncoder
         df['exp_numeric'] = df['job_exp_clean'].apply(FeatureEncoder.encode_experience)
-        df['edu_numeric'] = df['job_deu'].apply(FeatureEncoder.encode_education)
+        df['edu_numeric'] = df['job_edu'].apply(FeatureEncoder.encode_education)
         df['city_tier'] = df['area'].apply(FeatureEncoder.get_city_tier)
         
         # 特征和标签

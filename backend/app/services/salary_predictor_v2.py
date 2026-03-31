@@ -73,14 +73,6 @@ class SalaryPredictorV2:
             # 技术栈特征 - 使用FeatureEncoder
             job_name = job.get('job_name', '')
             tech_features = FeatureEncoder.extract_tech_features(job_name)
-                1 if 'react' in job_name else 0,
-                1 if 'vue' in job_name else 0,
-                1 if 'ai' in job_name or '人工智能' in job_name else 0,
-                1 if '大数据' in job_name or 'hadoop' in job_name else 0,
-                1 if '运维' in job_name else 0,
-                1 if '前端' in job_name else 0,
-                1 if '后端' in job_name or '后台' in job_name else 0,
-            ]
 
             # 组合特征
             feature = [exp, edu, city] + tech_features
