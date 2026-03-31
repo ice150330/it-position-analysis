@@ -9,6 +9,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 from typing import List, Dict, Any, Optional
 import json
 
+from app.services.feature_encoder import FeatureEncoder
+
 class DataMiningService:
     def __init__(self):
         self.salary_model = None
@@ -37,14 +39,9 @@ class DataMiningService:
         """K-Means聚类分析 - 将职位自动分类"""
         df = self._get_jobs_df()
         
-        # 特征工程
-        df['exp_numeric'] = df['job_exp_clean'].map({
-            '应届': 0, '1-3年': 1, '3-5年': 2, '5-10年': 3, '10年+': 4
-        }).fillna(1)
-        
-        df['edu_numeric'] = df['job_deu'].map({
-            '大专': 1, '本科': 2, '硕士': 3, '博士': 4
-        }).fillna(2)
+        # 特征工程 - 使用统一的FeatureEncoder
+        df['exp_numeric'] = df['job_exp_clean'].apply(FeatureEncoder.encode_experience)
+        df['edu_numeric'] = df['job_deu'].apply(FeatureEncoder.encode_education)
         
         # 选择特征
         features = df[['salary_avg', 'exp_numeric', 'edu_numeric']].fillna(0)
@@ -63,13 +60,11 @@ class DataMiningService:
             if len(cluster_df) == 0:
                 continue
                 
-            # 从职位名称提取关键词
+            # 从职位名称提取关键词 - 使用统一的FeatureEncoder
             all_keywords = []
-            tech_keywords = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI', '前端', '后端', '运维']
             for job_name in cluster_df['job_name'].dropna():
-                for kw in tech_keywords:
-                    if kw.lower() in job_name.lower():
-                        all_keywords.append(kw)
+                keywords = FeatureEncoder.extract_tech_keywords(job_name)
+                all_keywords.extend(keywords)
             
             from collections import Counter
             top_keywords = Counter(all_keywords).most_common(5)
@@ -109,22 +104,10 @@ class DataMiningService:
         """训练薪资预测模型"""
         df = self._get_jobs_df()
         
-        # 特征工程
-        df['exp_numeric'] = df['job_exp_clean'].map({
-            '应届': 0, '1-3年': 1, '3-5年': 2, '5-10年': 3, '10年+': 4
-        }).fillna(1)
-        
-        df['edu_numeric'] = df['job_deu'].map({
-            '大专': 1, '本科': 2, '硕士': 3, '博士': 4
-        }).fillna(2)
-        
-        # 城市等级编码 (简化版)
-        tier1 = ['北京', '上海', '深圳', '广州']
-        tier2 = ['杭州', '成都', '武汉', '西安', '南京', '苏州', '天津']
-        df['city_tier'] = df['area'].apply(
-            lambda x: 3 if any(t in str(x) for t in tier1) 
-            else 2 if any(t in str(x) for t in tier2) else 1
-        )
+        # 特征工程 - 使用统一的FeatureEncoder
+        df['exp_numeric'] = df['job_exp_clean'].apply(FeatureEncoder.encode_experience)
+        df['edu_numeric'] = df['job_deu'].apply(FeatureEncoder.encode_education)
+        df['city_tier'] = df['area'].apply(FeatureEncoder.get_city_tier)
         
         # 特征和标签
         X = df[['exp_numeric', 'edu_numeric', 'city_tier']].fillna(0)
@@ -149,10 +132,8 @@ class DataMiningService:
         if self.salary_model is None:
             self.train_salary_predictor()
         
-        # 城市等级
-        tier1 = ['北京', '上海', '深圳', '广州']
-        tier2 = ['杭州', '成都', '武汉', '西安', '南京', '苏州', '天津']
-        city_tier = 3 if city in tier1 else 2 if city in tier2 else 1
+        # 城市等级 - 使用FeatureEncoder
+        city_tier = FeatureEncoder.get_city_tier(city or '')
         
         # 技术栈加成 (每个技术+2000)
         tech_bonus = len(tech_stack) * 2000
@@ -222,12 +203,10 @@ class DataMiningService:
         recommendations = []
         for idx in top_indices:
             job = self.job_df.iloc[idx]
-            # 从职位名称提取关键词
-            tech_keywords = []
-            tech_list = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI', '前端', '后端', '运维']
-            for kw in tech_list:
-                if kw.lower() in str(job.get('job_name', '')).lower():
-                    tech_keywords.append(kw)
+            # 从职位名称提取关键词 - 使用FeatureEncoder
+            tech_keywords = list(FeatureEncoder.extract_tech_keywords(
+                str(job.get('job_name', ''))
+            ))[:5]
             
             recommendations.append({
                 'job_id': int(job['id']) if 'id' in job else idx,
@@ -292,10 +271,9 @@ class DataMiningService:
         df = self._get_jobs_df()
         insights = []
         
-        # 洞察1: 热门技术薪资 (从职位名称提取)
+        # 洞察1: 热门技术薪资 (使用FeatureEncoder的技术关键词)
         tech_salary = {}
-        tech_keywords = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI', '算法', '前端', '后端']
-        for tech in tech_keywords:
+        for tech in FeatureEncoder.TECH_KEYWORDS[:10]:  # 使用前10个关键词
             tech_jobs = df[df['job_name'].str.contains(tech, case=False, na=False)]
             if len(tech_jobs) > 10:
                 tech_salary[tech] = tech_jobs['salary_avg'].mean()

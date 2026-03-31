@@ -8,65 +8,13 @@ import networkx as nx
 from typing import List, Dict, Tuple, Set
 from collections import defaultdict, Counter
 from app.database import get_db_connection
+from app.services.feature_encoder import FeatureEncoder
 
 class SkillNetworkService:
     """技能网络服务"""
     
-    # 预定义技能关键词
-    SKILL_KEYWORDS = {
-        # 编程语言
-        'Python': ['python', 'py'],
-        'Java': ['java'],
-        'Go': ['go', 'golang'],
-        'C++': ['c++', 'cpp'],
-        'JavaScript': ['javascript', 'js'],
-        'TypeScript': ['typescript', 'ts'],
-        'PHP': ['php'],
-        'Rust': ['rust'],
-        
-        # 前端框架
-        'React': ['react'],
-        'Vue': ['vue', 'vue.js'],
-        'Angular': ['angular'],
-        'Next.js': ['next.js', 'nextjs'],
-        
-        # 后端框架
-        'Spring Boot': ['spring', 'springboot'],
-        'Django': ['django'],
-        'Flask': ['flask'],
-        'Express': ['express'],
-        
-        # 数据库
-        'MySQL': ['mysql'],
-        'PostgreSQL': ['postgresql', 'postgres'],
-        'MongoDB': ['mongodb', 'mongo'],
-        'Redis': ['redis'],
-        'Elasticsearch': ['elasticsearch', 'es'],
-        
-        # 大数据/AI
-        'Hadoop': ['hadoop'],
-        'Spark': ['spark'],
-        'Flink': ['flink'],
-        'Kafka': ['kafka'],
-        'TensorFlow': ['tensorflow', 'tf'],
-        'PyTorch': ['pytorch'],
-        '机器学习': ['机器学习'],
-        '深度学习': ['深度学习', 'deep learning'],
-        'AI': ['ai', '人工智能'],
-        
-        # 运维/DevOps
-        'Docker': ['docker'],
-        'Kubernetes': ['kubernetes', 'k8s'],
-        'Linux': ['linux'],
-        'Jenkins': ['jenkins'],
-        
-        # 其他
-        'Git': ['git'],
-        '大数据': ['大数据', 'big data'],
-        '前端': ['前端', 'frontend'],
-        '后端': ['后端', '后台', 'backend'],
-        '运维': ['运维', 'devops'],
-    }
+    # 使用FeatureEncoder的统一技能关键词
+    SKILL_KEYWORDS = {kw: [kw.lower()] for kw in FeatureEncoder.TECH_KEYWORDS}
     
     def __init__(self):
         self.graph = nx.Graph()
@@ -74,17 +22,8 @@ class SkillNetworkService:
         self._build_network()
     
     def _extract_skills_from_text(self, text: str) -> Set[str]:
-        """从文本中提取技能关键词"""
-        text_lower = text.lower()
-        found_skills = set()
-        
-        for skill, keywords in self.SKILL_KEYWORDS.items():
-            for keyword in keywords:
-                if keyword in text_lower:
-                    found_skills.add(skill)
-                    break
-        
-        return found_skills
+        """从文本中提取技能关键词 - 使用FeatureEncoder"""
+        return FeatureEncoder.extract_tech_keywords(text)
     
     def _build_network(self):
         """构建技能关联网络"""
