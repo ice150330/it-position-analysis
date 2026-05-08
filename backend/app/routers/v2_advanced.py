@@ -11,7 +11,7 @@ from app.services.salary_predictor_v2 import get_salary_predictor
 from app.services.map_data import get_map_service
 from app.services.skill_network import get_skill_network_service
 
-router = APIRouter(prefix="/api/v2", tags=["v2.0高级功能"])
+router = APIRouter(prefix="/api/v2-adv", tags=["v2.0高级功能"])
 
 # ==================== 数据模型 ====================
 

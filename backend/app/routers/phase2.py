@@ -14,7 +14,7 @@ from pathlib import Path
 
 from app.database import get_db_connection
 
-router = APIRouter(prefix="/api/v2", tags=["Phase 2 - 智能预测与可视化"])
+router = APIRouter(prefix="/api/phase2", tags=["Phase 2 - 智能预测与可视化"])
 
 # ==================== 数据模型 ====================
 
@@ -88,7 +88,7 @@ class RecommendationCard(BaseModel):
 
 # ==================== XGBoost 薪资预测 API ====================
 
-@router.post("/predict/salary-v2", response_model=SalaryPredictResponse)
+@router.post("/predict/salary-adv", response_model=SalaryPredictResponse)
 async def predict_salary_v2(request: SalaryPredictRequest):
     """
     XGBoost薪资预测API - 基于多维特征预测薪资
@@ -552,7 +552,7 @@ def generate_mock_relations(skills: List[sqlite3.Row]) -> List[Dict]:
 
 # ==================== 中国地图热力图数据 API ====================
 
-@router.get("/map/heatmap")
+@router.get("/map/heatmap-adv")
 async def get_map_heatmap_data(
     metric: str = "avg_salary",
     job_type: Optional[str] = None

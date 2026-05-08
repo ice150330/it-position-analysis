@@ -1,0 +1,96 @@
+.glassCard {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: box-shadow var(--transition-normal), border-color var(--transition-normal);
+  cursor: default;
+}
+
+.glassCard:hover {
+  border-color: var(--border-glow);
+  box-shadow: var(--glass-shadow), var(--glow-aurora);
+}
+
+.highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal);
+  border-radius: inherit;
+}
+
+.cornerAccent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle at top right, var(--color-aurora-glow) 0%, transparent 70%);
+  pointer-events: none;
+  opacity: 0.5;
+  transition: opacity var(--transition-normal);
+}
+
+.glassCard:hover .cornerAccent {
+  opacity: 1;
+}
+
+/* Glow variants */
+.glow-aurora {
+  border-color: var(--color-aurora-dim);
+}
+
+.glow-aurora:hover {
+  box-shadow: var(--glass-shadow), var(--glow-aurora);
+}
+
+.glow-purple {
+  border-color: var(--color-purple-dim);
+}
+
+.glow-purple:hover {
+  box-shadow: var(--glass-shadow), var(--glow-purple);
+}
+
+.glow-pink {
+  border-color: var(--color-pink-dim);
+}
+
+.glow-pink:hover {
+  box-shadow: var(--glass-shadow), var(--glow-pink);
+}
+
+.glow-orange {
+  border-color: var(--color-orange-dim);
+}
+
+.glow-orange:hover {
+  box-shadow: var(--glass-shadow), var(--glow-orange);
+}
+
+.glow-green {
+  border-color: var(--color-green-dim);
+}
+
+.glow-green:hover {
+  box-shadow: var(--glass-shadow), var(--glow-green);
+}
+
+/* Pulse animation */
+.pulse {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: var(--glass-shadow), var(--glow-aurora);
+  }
+  50% {
+    box-shadow: var(--glass-shadow), 0 0 40px var(--color-aurora-glow), 0 0 60px var(--color-aurora-glow);
+  }
+}

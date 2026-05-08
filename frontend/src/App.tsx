@@ -1,41 +1,58 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ConfigProvider } from 'antd';
-import { lightTheme } from './theme';
-import { darkTheme } from './theme/dark';
-import MainLayout from './components/Layout';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import BottomNav from './components/Layout/BottomNav';
+import ScrollProgress from './components/Layout/ScrollProgress';
+import ErrorBoundary from './components/ErrorBoundary';
 import Overview from './pages/Overview';
-import CityAnalysis from './pages/CityAnalysis';
-import ExperienceAnalysis from './pages/ExperienceAnalysis';
-import TechStack from './pages/TechStack';
-import DataMining from './pages/DataMining';
-// v2.0 新页面
-import DashboardV2 from './pages/v2/Dashboard';
+import Analytics from './pages/Analytics';
+import Explore from './pages/Explore';
+import Mining from './pages/Mining';
+import Insights from './pages/Insights';
+import Compare from './pages/Compare';
 import './App.css';
 
-function App() {
-  // 检测系统主题偏好
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isV2 = window.location.pathname.startsWith('/v2');
-  const theme = isV2 || prefersDark ? darkTheme : lightTheme;
-
+function PageWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <ConfigProvider theme={theme}>
-      <Router>
-        <MainLayout>
-          <Routes>
-            {/* v1.0 路由 */}
-            <Route path="/" element={<Overview />} />
-            <Route path="/city" element={<CityAnalysis />} />
-            <Route path="/experience" element={<ExperienceAnalysis />} />
-            <Route path="/tech" element={<TechStack />} />
-            <Route path="/mining" element={<DataMining />} />
-            
-            {/* v2.0 新路由 */}
-            <Route path="/v2/dashboard" element={<DashboardV2 />} />
-          </Routes>
-        </MainLayout>
-      </Router>
-    </ConfigProvider>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <ErrorBoundary>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<PageWrapper><Overview /></PageWrapper>} />
+          <Route path="/analytics" element={<PageWrapper><Analytics /></PageWrapper>} />
+          <Route path="/explore" element={<PageWrapper><Explore /></PageWrapper>} />
+          <Route path="/mining" element={<PageWrapper><Mining /></PageWrapper>} />
+          <Route path="/insights" element={<PageWrapper><Insights /></PageWrapper>} />
+          <Route path="/compare" element={<PageWrapper><Compare /></PageWrapper>} />
+        </Routes>
+      </AnimatePresence>
+    </ErrorBoundary>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <div className="app">
+        <ScrollProgress />
+        <div className="page-content">
+          <AnimatedRoutes />
+        </div>
+        <BottomNav />
+      </div>
+    </Router>
   );
 }
 

@@ -1,0 +1,171 @@
+/* ============================================
+   IT Analytics Platform — Aurora Neon Glass
+   Design System CSS Variables
+   ============================================ */
+
+:root {
+  /* Primary accent colors */
+  --color-aurora: #00f0ff;
+  --color-aurora-dim: rgba(0, 240, 255, 0.6);
+  --color-aurora-glow: rgba(0, 240, 255, 0.3);
+  --color-purple: #b829ff;
+  --color-purple-dim: rgba(184, 41, 255, 0.6);
+  --color-purple-glow: rgba(184, 41, 255, 0.3);
+  --color-pink: #ff2d95;
+  --color-pink-dim: rgba(255, 45, 149, 0.6);
+  --color-pink-glow: rgba(255, 45, 149, 0.3);
+  --color-orange: #ff9500;
+  --color-orange-dim: rgba(255, 149, 0, 0.6);
+  --color-orange-glow: rgba(255, 149, 0, 0.3);
+  --color-green: #00ffa3;
+  --color-green-dim: rgba(0, 255, 163, 0.6);
+  --color-green-glow: rgba(0, 255, 163, 0.3);
+  --color-red: #ff3860;
+  --color-red-dim: rgba(255, 56, 96, 0.6);
+  --color-red-glow: rgba(255, 56, 96, 0.3);
+
+  /* Background layers */
+  --bg-deep: #050508;
+  --bg-nebula: #0a0a12;
+  --bg-galaxy: #0f0f1e;
+  --bg-elevated: rgba(255, 255, 255, 0.03);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+
+  /* Text hierarchy */
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-muted: rgba(255, 255, 255, 0.25);
+
+  /* Border transparency levels */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-glow: rgba(0, 240, 255, 0.2);
+
+  /* Glass morphism system */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Glow effects */
+  --glow-aurora: 0 0 20px rgba(0, 240, 255, 0.3), 0 0 40px rgba(0, 240, 255, 0.15);
+  --glow-purple: 0 0 20px rgba(184, 41, 255, 0.3), 0 0 40px rgba(184, 41, 255, 0.15);
+  --glow-pink: 0 0 20px rgba(255, 45, 149, 0.3), 0 0 40px rgba(255, 45, 149, 0.15);
+  --glow-orange: 0 0 20px rgba(255, 149, 0, 0.3), 0 0 40px rgba(255, 149, 0, 0.15);
+  --glow-green: 0 0 20px rgba(0, 255, 163, 0.3), 0 0 40px rgba(0, 255, 163, 0.15);
+  --glow-text: 0 0 20px rgba(0, 240, 255, 0.5);
+
+  /* Spacing scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Border radius scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Transition presets */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
+  --transition-bounce: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index scale */
+  --z-background: -1;
+  --z-content: 1;
+  --z-sticky: 10;
+  --z-filter: 20;
+  --z-nav: 50;
+  --z-modal: 100;
+  --z-tooltip: 200;
+}
+
+/* Gradient text effect */
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-aurora) 0%, var(--color-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Neon glow text effect */
+.glow-text {
+  text-shadow: var(--glow-text);
+}
+
+/* Base glass morphism class */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Glass with hover interaction */
+.glass-hover {
+  transition: box-shadow var(--transition-normal), border-color var(--transition-normal), background var(--transition-normal);
+}
+
+.glass-hover:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-glow);
+  box-shadow: var(--glow-aurora), var(--glass-shadow);
+}
+
+/* Focus ring for accessibility */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-aurora);
+  outline-offset: 2px;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-medium);
+}
+
+/* Selection styling */
+::selection {
+  background: var(--color-aurora-glow);
+  color: var(--text-primary);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

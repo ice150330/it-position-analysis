@@ -1,4 +1,21 @@
 import axios from 'axios';
+import type {
+  OverviewData,
+  CitySalary,
+  ExpSalary,
+  TechTrend,
+  SalaryDistribution,
+  Job,
+  JobsResponse,
+  FilterOptions,
+  SalaryPredictV2Input,
+  SalaryPredictV2Result,
+  SkillNetwork,
+  TechForecast,
+  RelatedSkill,
+  SkillCombination,
+  MapHeatmapData,
+} from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 const API_V2_URL = import.meta.env.VITE_API_V2_URL || 'http://localhost:8000/api/v2';
@@ -15,73 +32,112 @@ const apiV2 = axios.create({
 
 // ==================== V1 API ====================
 
-// 概览统计
-export const getOverview = () => api.get('/analysis/overview').then(res => res.data);
+// Overview statistics
+export const getOverview = (): Promise<{ data: OverviewData }> =>
+  api.get('/analysis/overview').then(res => res.data);
 
-// 城市薪资
-export const getCitySalary = (limit = 10) => 
+// City salary ranking
+export const getCitySalary = (limit = 10): Promise<{ data: CitySalary[] }> =>
   api.get(`/analysis/city-salary?limit=${limit}`).then(res => res.data);
 
-// 经验薪资
-export const getExpSalary = () => 
+// Experience-Salary relationship
+export const getExpSalary = (): Promise<{ data: ExpSalary[] }> =>
   api.get('/analysis/exp-salary').then(res => res.data);
 
-// 技术趋势
-export const getTechTrends = (limit = 20) => 
+// Technology trends
+export const getTechTrends = (limit = 20): Promise<{ data: TechTrend[] }> =>
   api.get(`/analysis/tech-trends?limit=${limit}`).then(res => res.data);
 
-// 薪资分布
-export const getSalaryDistribution = () => 
+// Salary distribution
+export const getSalaryDistribution = (): Promise<{ data: SalaryDistribution[] }> =>
   api.get('/analysis/salary-distribution').then(res => res.data);
 
-// 筛选器选项
-export const getFilters = () => 
+// Filter options
+export const getFilters = (): Promise<{ data: FilterOptions }> =>
   api.get('/data/filters').then(res => res.data);
 
-// 职位列表
-export const getJobs = (params: any = {}) => 
+// Job listings
+export const getJobs = (params: {
+  page?: number;
+  page_size?: number;
+  city?: string;
+  experience?: string;
+  education?: string;
+  tech?: string;
+  sort_by?: string;
+} = {}): Promise<{ data: JobsResponse }> =>
   api.get('/data/jobs', { params }).then(res => res.data);
 
 // ==================== V2 API - Phase 2 ====================
+// Note: Paths match actual backend routes in v2_advanced.py
 
-// 薪资预测 V2 (XGBoost)
-export const predictSalaryV2 = (data: {
-  city: string;
-  experience: string;
-  education: string;
-  company_size: string;
-  skills: string[];
-  job_type?: string;
-}) => apiV2.post('/predict/salary-v2', data).then(res => res.data);
+// Salary Prediction V2 (XGBoost) - Backend: POST /api/v2/predict/salary-v2
+export const predictSalaryV2 = (data: SalaryPredictV2Input): Promise<{ data: SalaryPredictV2Result }> =>
+  apiV2.post('/predict/salary-v2', data).then(res => res.data);
 
-// 技术趋势预测 (Prophet)
-export const getTechForecast = (skillName: string, monthsAhead = 6) => 
-  apiV2.post('/trends/tech-forecast', { 
-    skill_name: skillName, 
-    months_ahead: monthsAhead 
+// Tech Trend Forecast - Backend: GET /api/v2/trends/forecast
+export const getTechForecast = (
+  skill: string,
+  months = 6
+): Promise<{ data: TechForecast }> =>
+  apiV2.get('/trends/forecast', {
+    params: { skill, months },
   }).then(res => res.data);
 
-// 技能关联网络
+// Skill Association Network - Backend: GET /api/v2/skills/network
 export const getSkillNetwork = (params: {
-  center_skill?: string;
+  center: string;
   depth?: number;
-  min_correlation?: number;
-} = {}) => 
-  apiV2.get('/graph/skill-network', { params }).then(res => res.data);
+}): Promise<{ data: SkillNetwork }> =>
+  apiV2.get('/skills/network', { params }).then(res => res.data);
 
-// 中国地图热力图数据
-export const getMapHeatmapData = (metric: 'avg_salary' | 'job_count' = 'avg_salary', jobType?: string) => 
-  apiV2.get('/map/heatmap', { 
-    params: { 
-      metric, 
-      job_type: jobType 
-    } 
+// China Map Heatmap Data - Backend: GET /api/v2/map/heatmap
+export const getMapHeatmapData = (
+  metric: 'avg_salary' | 'job_count' | 'growth_rate' = 'avg_salary'
+): Promise<{ data: MapHeatmapData[] }> =>
+  apiV2.get('/map/heatmap', {
+    params: { metric },
   }).then(res => res.data);
 
-// 智能推荐
-export const getRecommendations = (params: {
-  user_skills?: string;
-  target_city?: string;
-  limit?: number;
-} = {}) => 
-  apiV2.get('/recommendations', { params }).then(res => res.data);
+// Related Skills Recommendation - Backend: GET /api/v2/skills/{skill}/related
+export const getRelatedSkills = (
+  skill: string,
+  limit = 5
+): Promise<{ data: RelatedSkill[] }> =>
+  apiV2.get(`/skills/${encodeURIComponent(skill)}/related`, {
+    params: { limit },
+  }).then(res => res.data);
+
+// Hot Skill Combinations - Backend: GET /api/v2/skills/combinations
+export const getSkillCombinations = (
+  limit = 10
+): Promise<{ data: SkillCombination[] }> =>
+  apiV2.get('/skills/combinations', { params: { limit } }).then(res => res.data);
+
+// ==================== Mining API ====================
+
+export interface MiningPredictResponse {
+  success: boolean;
+  data: {
+    predicted_salary: {
+      min: number;
+      max: number;
+      expected: number;
+    };
+    confidence: number;
+  };
+}
+
+export const miningPredict = async (data: {
+  experience: number;
+  education: number;
+  tech_stack: string[];
+  city: string;
+}): Promise<MiningPredictResponse> => {
+  const res = await fetch('/api/v1/mining/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
