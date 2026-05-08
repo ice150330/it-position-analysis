@@ -83,11 +83,13 @@ class DataMiningService:
             })
         
         # 准备散点图数据
+        # 修复: iterrows 返回的 idx 可能不连续(过滤后的索引)，
+        # 改用 enumerate 获取 0..N-1 的位置索引来访问 features_scaled
         scatter_data = []
-        for idx, row in df.iterrows():
+        for pos, (_, row) in enumerate(df.iterrows()):
             scatter_data.append({
-                'x': float(features_scaled[idx][0]),  # 薪资标准化值
-                'y': float(features_scaled[idx][1]),  # 经验标准化值
+                'x': float(features_scaled[pos][0]),  # 薪资标准化值
+                'y': float(features_scaled[pos][1]),  # 经验标准化值
                 'cluster': int(row['cluster']),
                 'job_name': row['job_name'][:20],
                 'salary': int(row['salary_avg']),
@@ -212,7 +214,7 @@ class DataMiningService:
                 'job_id': int(job['id']) if 'id' in job else idx,
                 'job_name': job['job_name'],
                 'company_name': job['company_name'],
-                'salary': job['money'],
+                'salary': int(job['salary_avg']) if pd.notna(job['salary_avg']) else 0,
                 'area': job['area'],
                 'experience': job['job_exp_clean'],
                 'similarity': round(float(similarities[idx]), 3),

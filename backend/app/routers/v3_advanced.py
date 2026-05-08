@@ -9,6 +9,9 @@ from pydantic import BaseModel
 
 from app.services.bert_matcher import get_bert_matcher
 from app.services.trend_forecaster import get_trend_forecaster
+from app.services.skill_network import get_skill_network_service
+from app.services.feature_encoder import FeatureEncoder
+from app.database import get_db_connection
 
 router = APIRouter(prefix="/api/v3", tags=["v3.0高级功能"])
 
@@ -142,26 +145,108 @@ async def recommend_career_path(
 ):
     """
     职业发展路径推荐
-    
-    根据当前职位和目标，推荐技能学习路径
+
+    基于真实数据：
+    - 从职位名称提取当前角色和目标角色的技术关键词
+    - 使用 SkillNetworkService 计算技能学习路径
+    - 从数据库查询目标角色的薪资范围与热门技能
     """
-    # 简化的职业路径推荐
-    paths = {
-        "初级->中级": ["深入学习核心技术栈", "参与完整项目周期", "学习系统设计基础"],
-        "中级->高级": ["掌握分布式系统", "学习架构设计模式", "培养技术领导力"],
-        "高级->专家": ["专精特定领域", "开源社区贡献", "技术布道"]
-    }
-    
-    exp_level = "初级" if years_exp < 3 else "中级" if years_exp < 7 else "高级"
-    
-    return {
-        "current_role": current_role,
-        "target_role": target_role,
-        "current_level": exp_level,
-        "years_experience": years_exp,
-        "recommended_path": paths.get(f"{exp_level}->高级" if "高级" in target_role else f"{exp_level}->专家", []),
-        "estimated_time": "1-2年" if exp_level == "初级" else "2-3年"
-    }
+    try:
+        # 1) 提取当前/目标角色的技术关键词作为技能集合
+        current_skills = sorted(FeatureEncoder.extract_tech_keywords(current_role))
+        target_skills = sorted(FeatureEncoder.extract_tech_keywords(target_role))
+
+        # 2) 经验等级
+        exp_level = "初级" if years_exp < 3 else "中级" if years_exp < 7 else "高级"
+
+        # 3) 通过技能网络生成推荐路径
+        skill_service = get_skill_network_service()
+        steps = []
+        if current_skills and target_skills:
+            # 选取目标角色中第一个技能作为锚点
+            primary_target = target_skills[0]
+            steps = skill_service.recommend_skill_path(current_skills, primary_target)
+        elif target_skills:
+            # 没有当前技能时，按目标技能给出基础起步建议
+            primary_target = target_skills[0]
+            related = skill_service.get_related_skills(primary_target, limit=3)
+            for idx, item in enumerate(related, start=1):
+                steps.append({
+                    "step": idx,
+                    "skill": item["skill"],
+                    "action": "学习",
+                    "reason": f"与目标技能 {primary_target} 共现 {item['cooccurrence']} 次"
+                })
+            steps.append({
+                "step": len(steps) + 1,
+                "skill": primary_target,
+                "action": "目标",
+                "reason": "最终目标技能"
+            })
+
+        # 4) 计算技能 gap：目标技能减去当前技能
+        skill_gaps = sorted(set(target_skills) - set(current_skills))
+
+        # 5) 查询数据库目标角色的真实薪资和热门技能
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT
+                ROUND(AVG(salary_avg), 0) AS avg_salary,
+                ROUND(AVG(salary_min), 0) AS min_salary,
+                ROUND(AVG(salary_max), 0) AS max_salary,
+                COUNT(*) AS sample_size
+            FROM jobs
+            WHERE job_name LIKE ?
+        """, (f"%{target_role}%",))
+        salary_row = cursor.fetchone()
+
+        cursor.execute("""
+            SELECT job_name
+            FROM jobs
+            WHERE job_name LIKE ?
+            LIMIT 200
+        """, (f"%{target_role}%",))
+        sample_titles = [row['job_name'] for row in cursor.fetchall()]
+        conn.close()
+
+        # 从样本职位中统计热门技术关键词
+        keyword_counter = {}
+        for title in sample_titles:
+            for kw in FeatureEncoder.extract_tech_keywords(title or ''):
+                keyword_counter[kw] = keyword_counter.get(kw, 0) + 1
+        top_skills = sorted(
+            [{"skill": k, "count": v} for k, v in keyword_counter.items()],
+            key=lambda x: x['count'], reverse=True
+        )[:5]
+
+        sample_size = (salary_row['sample_size'] if salary_row else 0) or 0
+        estimated_salary_range = {
+            "min": int((salary_row['min_salary'] or 0) if salary_row else 0),
+            "avg": int((salary_row['avg_salary'] or 0) if salary_row else 0),
+            "max": int((salary_row['max_salary'] or 0) if salary_row else 0),
+            "sample_size": sample_size
+        }
+
+        # 6) 估计时间
+        estimated_time = "1-2年" if exp_level == "初级" else "2-3年" if exp_level == "中级" else "1年内"
+
+        return {
+            "is_mock": False,
+            "current_role": current_role,
+            "target_role": target_role,
+            "current_level": exp_level,
+            "years_experience": years_exp,
+            "current_skills": current_skills,
+            "target_skills": target_skills,
+            "skill_gaps": skill_gaps,
+            "steps": steps,
+            "top_skills_for_target": top_skills,
+            "estimated_salary_range": estimated_salary_range,
+            "estimated_time": estimated_time
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"职业路径推荐失败: {str(e)}")
 
 @router.get("/recommend/salary-negotiation")
 async def salary_negotiation_tips(
@@ -225,6 +310,3 @@ async def salary_negotiation_tips(
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"获取建议失败: {str(e)}")
-
-# 导入database用于查询
-from app.database import get_db_connection

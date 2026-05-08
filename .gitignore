@@ -1,18 +1,55 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# Other files and folders
-.settings/
+# 虚拟环境
+venv/
+env/
+.venv/
+ENV/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# ============ Node.js / Frontend ============
+node_modules/
+dist/
+build/
+.npm
+.eslintcache
+*.tsbuildinfo
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# ============ IDE ============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============ 项目特定 ============
+# 数据库与模型缓存（首次运行会重建）
+backend/database/*.db-journal
+backend/models/*.pkl
+!backend/models/.gitkeep
+
+# 日志
+*.log
+backend/1
+logs/
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 临时文件
+*.tmp
+*.bak

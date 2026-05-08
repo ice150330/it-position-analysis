@@ -19,8 +19,14 @@ class SkillNetworkService:
     def __init__(self):
         self.graph = nx.Graph()
         self.skill_cooccurrence = defaultdict(lambda: defaultdict(int))
-        self._build_network()
-    
+        self._network_built = False  # 懒加载标记
+
+    def _ensure_network(self):
+        """确保网络已构建（懒加载入口）"""
+        if not self._network_built:
+            self._build_network()
+            self._network_built = True
+
     def _extract_skills_from_text(self, text: str) -> Set[str]:
         """从文本中提取技能关键词 - 使用FeatureEncoder"""
         return FeatureEncoder.extract_tech_keywords(text)
@@ -56,6 +62,7 @@ class SkillNetworkService:
     
     def get_related_skills(self, skill: str, limit: int = 5) -> List[Dict]:
         """获取相关技能"""
+        self._ensure_network()
         if skill not in self.skill_cooccurrence:
             return []
         
@@ -87,6 +94,7 @@ class SkillNetworkService:
                 "edges": [{"source": "Python", "target": "Django", "weight": 100}, ...]
             }
         """
+        self._ensure_network()
         if center_skill not in self.graph:
             return {"nodes": [], "edges": []}
         
@@ -160,9 +168,10 @@ class SkillNetworkService:
     def recommend_skill_path(self, current_skills: List[str], target_skill: str) -> List[Dict]:
         """
         推荐技能学习路径
-        
+
         基于当前技能，推荐到达目标技能的最短路径
         """
+        self._ensure_network()
         path = []
         
         # 找到与目标技能最相关的当前技能
@@ -212,6 +221,7 @@ class SkillNetworkService:
     
     def get_popular_skill_combinations(self, limit: int = 10) -> List[Dict]:
         """获取热门技能组合"""
+        self._ensure_network()
         combinations = []
         
         for skill1, connections in self.skill_cooccurrence.items():

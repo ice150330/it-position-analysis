@@ -66,6 +66,7 @@ class OverviewData(BaseModel):
     median_salary: int
     top_city: str
     top_job: str
+    city_count: int
     data_date_range: str
 
 class OverviewResponse(BaseModel):

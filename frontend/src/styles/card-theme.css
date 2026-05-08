@@ -1,0 +1,37 @@
+/* Card theme icon gradients — one per page theme */
+
+/* Default: indigo (Overview) */
+:root {
+  --card-icon-bg-start: #4F46E5;
+  --card-icon-bg-end: #818CF8;
+}
+
+/* Teal — Analytics */
+[data-theme="teal"] {
+  --card-icon-bg-start: #0D9488;
+  --card-icon-bg-end: #2DD4BF;
+}
+
+/* Amber — Mining */
+[data-theme="amber"] {
+  --card-icon-bg-start: #D97706;
+  --card-icon-bg-end: #F59E0B;
+}
+
+/* Violet — Explore */
+[data-theme="violet"] {
+  --card-icon-bg-start: #7C3AED;
+  --card-icon-bg-end: #A78BFA;
+}
+
+/* Rose — Insights */
+[data-theme="rose"] {
+  --card-icon-bg-start: #BE185D;
+  --card-icon-bg-end: #FB7185;
+}
+
+/* Cyan — Compare */
+[data-theme="cyan"] {
+  --card-icon-bg-start: #0891B2;
+  --card-icon-bg-end: #22D3EE;
+}

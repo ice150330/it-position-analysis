@@ -1,224 +1,214 @@
-/* ============================================
-   IT Analytics Platform — Minimal Glass Design
-   Light Theme (Default) + Dark Theme
-   ============================================ */
-
-/* ===== LIGHT THEME (Default) ===== */
 :root {
-  /* Primary accent - Low saturation indigo */
-  --color-primary: #4F46E5;
-  --color-primary-hover: #4338CA;
-  --color-primary-active: #3730A3;
-  --color-primary-light: rgba(79, 70, 229, 0.12);
-  --color-primary-border: rgba(79, 70, 229, 0.25);
-
-  /* Secondary colors - Low saturation */
-  --color-secondary: #0D9488;
-  --color-secondary-light: rgba(13, 148, 136, 0.12);
-  --color-tertiary: #D97706;
-  --color-tertiary-light: rgba(217, 119, 6, 0.12);
-  --color-quaternary: #7C3AED;
-  --color-quaternary-light: rgba(124, 58, 237, 0.12);
-
-  /* Background layers - Light minimal */
-  --bg-base: #F4F6F8;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: rgba(255, 255, 255, 0.72);
-  --bg-hover: rgba(0, 0, 0, 0.04);
-  --bg-active: rgba(0, 0, 0, 0.08);
-
-  /* Text hierarchy */
-  --text-primary: #1E293B;
-  --text-secondary: #475569;
-  --text-tertiary: #94A3B8;
-  --text-muted: #CBD5E1;
-
-  /* Border colors */
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-light: rgba(0, 0, 0, 0.1);
-  --border-medium: rgba(0, 0, 0, 0.15);
-  --border-strong: rgba(0, 0, 0, 0.25);
-
-  /* Glass morphism - Light */
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --glass-border-subtle: rgba(255, 255, 255, 0.3);
-  --glass-blur: blur(16px);
-  --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-
-  /* KPI Card glass */
-  --glass-card-bg: rgba(255, 255, 255, 0.75);
-  --glass-card-border: rgba(255, 255, 255, 0.4);
-  --glass-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-
-  /* Chart colors - Light mode */
-  --chart-grid: rgba(30, 41, 59, 0.08);
-  --chart-axis: #CBD5E1;
-  --chart-tooltip-bg: rgba(255, 255, 255, 0.95);
-  --chart-tooltip-border: #E2E8F0;
-  --chart-tooltip-text: #1E293B;
-
-  /* Status colors */
-  --color-success: #059669;
-  --color-warning: #D97706;
-  --color-error: #DC2626;
-  --color-info: #2563EB;
-
-  /* Spacing scale */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
-
-  /* Border radius scale */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
-
-  /* Transition presets */
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --transition-slow: 400ms ease;
-  --transition-bounce: 500ms cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Z-index scale */
-  --z-background: -1;
-  --z-content: 1;
-  --z-sticky: 10;
-  --z-nav: 50;
-  --z-modal: 100;
-  --z-tooltip: 200;
-}
-
-/* ===== DARK THEME ===== */
-.dark {
-  /* Primary accent - Same indigo for consistency */
-  --color-primary: #818CF8;
-  --color-primary-hover: #A5B4FC;
-  --color-primary-active: #6366F1;
-  --color-primary-light: rgba(129, 140, 248, 0.15);
-  --color-primary-border: rgba(129, 140, 248, 0.3);
-
-  /* Background layers - Dark minimal */
-  --bg-base: #0F172A;
-  --bg-surface: #1E293B;
-  --bg-elevated: rgba(30, 41, 59, 0.72);
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-active: rgba(255, 255, 255, 0.1);
-
-  /* Text hierarchy */
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
+  /* Base — 更深的背景让白色玻璃面板对比更鲜明 */
+  --bg-base: #E8ECF2;
+  --bg-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.5'/%3E%3C/svg%3E");
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
   --text-tertiary: #64748B;
-  --text-muted: #475569;
 
-  /* Border colors */
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-light: rgba(255, 255, 255, 0.1);
-  --border-medium: rgba(255, 255, 255, 0.15);
-  --border-strong: rgba(255, 255, 255, 0.25);
+  /* Chart */
+  --chart-grid: rgba(148, 163, 184, 0.25);
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.95);
+  --chart-tooltip-border: rgba(203, 213, 225, 0.7);
+  --chart-tooltip-text: #0F172A;
 
-  /* Glass morphism - Dark */
-  --glass-bg: rgba(30, 41, 59, 0.72);
+  /* Glass background variables (referenced by global.scss) */
+  --glass-gaussian-bg: rgba(255, 255, 255, 0.72);
+  --glass-thick-bg: rgba(255, 255, 255, 0.75);
+  --glass-float-bg: rgba(255, 255, 255, 0.82);
+  --glass-header-bg: rgba(255, 255, 255, 0.72);
+  --glass-border-light: rgba(255, 255, 255, 0.5);
+  --glass-border-strong: rgba(255, 255, 255, 0.6);
+  --glass-border-float: rgba(255, 255, 255, 0.55);
+
+  /* Accent colors (used for icon hierarchy) */
+  --t-accent-1: #818CF8;
+  --t-accent-2: #6366F1;
+  --t-accent-3: #3B82F6;
+}
+
+/* ===== 1. Indigo ===== */
+[data-theme="indigo"] {
+  --t-primary: #4F46E5;
+  --t-light: #EEF2FF;
+  --t-muted: #C7D2FE;
+  --t-medium: #818CF8;
+  --t-dark: #312E81;
+  --t-soft: #F0F4FF;
+  --t-primary-rgb: 79, 70, 229;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #818CF8;
+  --t-accent-2: #6366F1;
+  --t-accent-3: #3B82F6;
+  --starfield-dot: #6366F1;
+  --starfield-dot-bright: #4F46E5;
+  --starfield-dot-dim: #A5B4FC;
+}
+
+/* ===== 2. Teal ===== */
+[data-theme="teal"] {
+  --t-primary: #0D9488;
+  --t-light: #F0FDFA;
+  --t-muted: #99F6E4;
+  --t-medium: #2DD4BF;
+  --t-dark: #115E59;
+  --t-soft: #ECFDF5;
+  --t-primary-rgb: 13, 148, 136;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #2DD4BF;
+  --t-accent-2: #14B8A6;
+  --t-accent-3: #06B6D4;
+  --starfield-dot: #14B8A6;
+  --starfield-dot-bright: #0D9488;
+  --starfield-dot-dim: #5EEAD4;
+}
+
+/* ===== 3. Amber ===== */
+[data-theme="amber"] {
+  --t-primary: #D97706;
+  --t-light: #FFFBEB;
+  --t-muted: #FDE68A;
+  --t-medium: #F59E0B;
+  --t-dark: #78350F;
+  --t-soft: #FEFCE8;
+  --t-primary-rgb: 217, 119, 6;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #F59E0B;
+  --t-accent-2: #FB923C;
+  --t-accent-3: #EF4444;
+  --starfield-dot: #F59E0B;
+  --starfield-dot-bright: #D97706;
+  --starfield-dot-dim: #FCD34D;
+}
+
+/* ===== 4. Violet ===== */
+[data-theme="violet"] {
+  --t-primary: #7C3AED;
+  --t-light: #F5F3FF;
+  --t-muted: #DDD6FE;
+  --t-medium: #A78BFA;
+  --t-dark: #4C1D95;
+  --t-soft: #FAF5FF;
+  --t-primary-rgb: 124, 58, 237;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #A78BFA;
+  --t-accent-2: #8B5CF6;
+  --t-accent-3: #EC4899;
+  --starfield-dot: #8B5CF6;
+  --starfield-dot-bright: #7C3AED;
+  --starfield-dot-dim: #C4B5FD;
+}
+
+/* ===== 5. Rose ===== */
+[data-theme="rose"] {
+  --t-primary: #BE185D;
+  --t-light: #FFF1F2;
+  --t-muted: #FECDD3;
+  --t-medium: #FB7185;
+  --t-dark: #881337;
+  --t-soft: #FFF1F2;
+  --t-primary-rgb: 190, 24, 93;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #FB7185;
+  --t-accent-2: #F97316;
+  --t-accent-3: #F43F5E;
+  --starfield-dot: #E11D48;
+  --starfield-dot-bright: #BE185D;
+  --starfield-dot-dim: #FDA4AF;
+}
+
+/* ===== 6. Cyan ===== */
+[data-theme="cyan"] {
+  --t-primary: #0891B2;
+  --t-light: #ECFEFF;
+  --t-muted: #A5F3FC;
+  --t-medium: #22D3EE;
+  --t-dark: #155E75;
+  --t-soft: #F0FDFF;
+  --t-primary-rgb: 8, 145, 178;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #22D3EE;
+  --t-accent-2: #06B6D4;
+  --t-accent-3: #0EA5E9;
+  --starfield-dot: #06B6D4;
+  --starfield-dot-bright: #0891B2;
+  --starfield-dot-dim: #67E8F9;
+}
+
+/* ===== 7. Copper (预留) ===== */
+[data-theme="copper"] {
+  --t-primary: #B45309;
+  --t-light: #FFF7ED;
+  --t-muted: #FED7AA;
+  --t-medium: #FB923C;
+  --t-dark: #7C2D12;
+  --t-soft: #FFF7ED;
+  --t-primary-rgb: 180, 83, 9;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #FB923C;
+  --t-accent-2: #F97316;
+  --t-accent-3: #EA580C;
+  --starfield-dot: #EA580C;
+  --starfield-dot-bright: #B45309;
+  --starfield-dot-dim: #FDBA74;
+}
+
+/* ===== 8. Sage (预留) ===== */
+[data-theme="sage"] {
+  --t-primary: #059669;
+  --t-light: #ECFDF5;
+  --t-muted: #A7F3D0;
+  --t-medium: #34D399;
+  --t-dark: #064E3B;
+  --t-soft: #ECFDF5;
+  --t-primary-rgb: 5, 150, 105;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --t-accent-1: #34D399;
+  --t-accent-2: #10B981;
+  --t-accent-3: #06B6D4;
+  --starfield-dot: #10B981;
+  --starfield-dot-bright: #059669;
+  --starfield-dot-dim: #6EE7B7;
+}
+
+/* ===== Dark Mode ===== */
+[data-color-mode="dark"] {
+  --bg-base: #0B1121;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-tertiary: #64748B;
+  --glass-bg: rgba(15, 23, 42, 0.85);
+  --glass-strong: rgba(15, 23, 42, 0.94);
+  --glass-gaussian-bg: rgba(15, 23, 42, 0.72);
+  --glass-thick-bg: rgba(15, 23, 42, 0.75);
+  --glass-float-bg: rgba(15, 23, 42, 0.82);
+  --glass-header-bg: rgba(15, 23, 42, 0.72);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-subtle: rgba(255, 255, 255, 0.04);
-  --glass-blur: blur(16px);
-  --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-
-  /* KPI Card glass */
-  --glass-card-bg: rgba(30, 41, 59, 0.75);
-  --glass-card-border: rgba(255, 255, 255, 0.06);
-  --glass-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-
-  /* Chart colors - Dark mode */
-  --chart-grid: rgba(255, 255, 255, 0.08);
-  --chart-axis: #64748B;
-  --chart-tooltip-bg: rgba(30, 41, 59, 0.95);
-  --chart-tooltip-border: #334155;
+  --glass-border-light: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.12);
+  --glass-border-float: rgba(255, 255, 255, 0.1);
+  --chart-grid: rgba(148, 163, 184, 0.15);
+  --chart-tooltip-bg: rgba(15, 23, 42, 0.95);
+  --chart-tooltip-border: rgba(71, 85, 105, 0.6);
   --chart-tooltip-text: #F1F5F9;
-}
-
-/* ===== GRADIENT TEXT ===== */
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-quaternary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ===== BASE GLASS MORPHISM ===== */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
-  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
-}
-
-.glass-panel:hover {
-  box-shadow: var(--glass-shadow), 0 8px 32px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
-
-/* ===== FOCUS RING ===== */
-.focus-ring:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* ===== SMOOTH SCROLLING ===== */
-html {
-  scroll-behavior: smooth;
-}
-
-/* ===== CUSTOM SCROLLBAR ===== */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-light);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-medium);
-}
-
-/* ===== SELECTION ===== */
-::selection {
-  background: var(--color-primary-light);
-  color: var(--text-primary);
-}
-
-/* ===== REDUCED MOTION ===== */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  --starfield-dot: var(--t-primary);
+  --starfield-dot-bright: var(--t-medium);
+  --starfield-dot-dim: var(--t-muted);
+  color-scheme: dark;
 }

@@ -216,16 +216,20 @@ class SalaryPredictorV2:
         if not self.is_trained:
             return []
 
-        feature_names = [
-            '经验年限', '学历等级', '城市等级',
-            'Python', 'Java', 'Go', 'React', 'Vue',
-            'AI', '大数据', '运维', '前端', '后端'
-        ]
+        # 动态生成特征名，与 _extract_features 一致：
+        # 3 个基础特征 + FeatureEncoder.TECH_KEYWORDS 个技术特征
+        feature_names = ['经验年限', '学历等级', '城市等级'] + list(FeatureEncoder.TECH_KEYWORDS)
 
         importance = self.model.feature_importances_
 
+        # 防御性校验，避免 zip 隐式截断时不易察觉
+        if len(feature_names) != len(importance):
+            print(
+                f"警告: feature_names({len(feature_names)}) 与 importance({len(importance)}) 长度不一致"
+            )
+
         return [
-            {"feature": name, "importance": round(imp, 4)}
+            {"feature": name, "importance": round(float(imp), 4)}
             for name, imp in zip(feature_names, importance)
         ]
 

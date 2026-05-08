@@ -52,13 +52,18 @@ class MapDataService:
     def get_heatmap_data(metric: str = "avg_salary") -> Dict:
         """
         获取城市热力图数据
-        
+
         Args:
             metric: 统计指标 (avg_salary/job_count/growth_rate)
-        
+                - avg_salary: 真实数据，来自数据库聚合
+                - job_count: 真实数据，来自数据库聚合
+                - growth_rate: **模拟数据**（hash(city)%30+10），返回 is_mock=true。
+                  真实增长率需要时序数据，当前数据集为单时间点快照，无法计算
+
         Returns:
             {
                 "metric": "avg_salary",
+                "is_mock": false,
                 "data": [
                     {
                         "name": "北京",
@@ -75,10 +80,10 @@ class MapDataService:
         """
         conn = get_db_connection()
         cursor = conn.cursor()
-        
+
         # 获取各城市统计数据
         cursor.execute("""
-            SELECT 
+            SELECT
                 area as city,
                 COUNT(*) as job_count,
                 ROUND(AVG(salary_avg), 0) as avg_salary,
@@ -86,30 +91,33 @@ class MapDataService:
             FROM jobs
             WHERE area IN ({})
             GROUP BY area
-        """.format(','.join(['?' for _ in CITY_COORDINATES])), 
+        """.format(','.join(['?' for _ in CITY_COORDINATES])),
             list(CITY_COORDINATES.keys()))
-        
+
         rows = cursor.fetchall()
         conn.close()
-        
+
+        # growth_rate 为模拟数据，需要在响应中明确标注
+        is_mock = (metric == "growth_rate")
+
         # 构建热力图数据
         heatmap_data = []
         for row in rows:
             city = row['city']
             if city in CITY_COORDINATES:
                 coord = CITY_COORDINATES[city]
-                
+
                 # 根据metric选择数值
                 if metric == "avg_salary":
                     value = row['avg_salary'] or 0
                 elif metric == "job_count":
                     value = row['job_count'] or 0
                 elif metric == "growth_rate":
-                    # 模拟增长率数据
+                    # ⚠️ 模拟数据：项目无时序快照，使用确定性 hash 占位
                     value = hash(city) % 30 + 10  # 10-40%范围
                 else:
                     value = row['avg_salary'] or 0
-                
+
                 heatmap_data.append({
                     "name": city,
                     "value": int(value),
@@ -120,12 +128,13 @@ class MapDataService:
                     "avg_salary": row['avg_salary'],
                     "salary_range": row['salary_range']
                 })
-        
+
         # 按数值排序
         heatmap_data.sort(key=lambda x: x["value"], reverse=True)
-        
+
         return {
             "metric": metric,
+            "is_mock": is_mock,
             "data": heatmap_data,
             "total_cities": len(heatmap_data)
         }

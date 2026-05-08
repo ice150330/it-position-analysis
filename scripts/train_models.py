@@ -9,8 +9,8 @@ import os
 # 添加backend到路径
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 
-from app.models.train_xgboost import main as train_xgboost
-from app.models.train_prophet import main as train_prophet
+from app.training.train_xgboost import main as train_xgboost
+from app.training.train_prophet import main as train_prophet
 
 def main():
     """运行所有模型训练"""
