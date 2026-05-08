@@ -12,27 +12,25 @@ interface GlassCardProps {
 }
 
 /**
- * 玻璃拟态卡片组件 v2.0
- * 特性: 半透明背景、霓虹发光边框、悬浮动效
+ * Glass Card Component - Minimal Glass Design
+ * Clean, low-saturation, no glow effects (glowColor prop kept for compatibility)
  */
 const GlassCard: React.FC<GlassCardProps> = ({
   children,
   title,
   className = '',
-  glowColor = 'primary',
+  glowColor: _glowColor, // Kept for compatibility but not used
   hoverEffect = true,
   onClick,
 }) => {
-  const glowClass = glowColor !== 'none' ? styles[`glow-${glowColor}`] : '';
-  
   return (
     <motion.div
-      className={`${styles.glassCard} ${glowClass} ${className}`}
-      whileHover={hoverEffect ? { 
-        scale: 1.02,
-        boxShadow: '0 0 30px rgba(0, 212, 255, 0.4)',
+      className={`${styles.glassCard} ${className}`}
+      whileHover={hoverEffect ? {
+        scale: 1.01,
+        y: -2,
       } : undefined}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
       onClick={onClick}
     >
       {title && (
@@ -47,21 +45,20 @@ const GlassCard: React.FC<GlassCardProps> = ({
       <div className={styles.cardContent}>
         {children}
       </div>
-      {/* 角落发光装饰 */}
-      <div className={styles.cornerGlow} />
     </motion.div>
   );
 };
 
 /**
- * 统计数字卡片 - 专门用于展示关键指标
+ * Stat Card - For displaying key metrics
  */
 interface StatCardProps {
   title: string;
   value: string | number;
   unit?: string;
-  trend?: number;  // 正数上升，负数下降
+  trend?: number;
   icon?: React.ReactNode;
+  color?: 'primary' | 'secondary' | 'tertiary' | 'quaternary';
   glowColor?: 'primary' | 'purple' | 'orange' | 'green';
 }
 
@@ -71,12 +68,14 @@ export const StatCard: React.FC<StatCardProps> = ({
   unit = '',
   trend,
   icon,
-  glowColor = 'primary',
+  color = 'primary',
 }) => {
   return (
-    <GlassCard glowColor={glowColor}>
+    <GlassCard>
       <div className={styles.statCard}>
-        <div className={styles.statIcon}>{icon}</div>
+        <div className={`${styles.statIcon} ${styles[color]}`}>
+          {icon}
+        </div>
         <div className={styles.statInfo}>
           <div className={styles.statTitle}>{title}</div>
           <div className={styles.statValue}>
@@ -95,7 +94,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 };
 
 /**
- * 图表卡片 - 专门用于包裹图表组件
+ * Chart Card - For wrapping chart components
  */
 interface ChartCardProps {
   title: string;
@@ -109,18 +108,16 @@ export const ChartCard: React.FC<ChartCardProps> = ({
   title,
   children,
   height = 400,
-  glowColor = 'primary',
   extra,
 }) => {
   return (
-    <GlassCard 
+    <GlassCard
       title={
         <div className={styles.chartCardHeader}>
           <span>{title}</span>
           {extra && <span className={styles.chartCardExtra}>{extra}</span>}
         </div>
       }
-      glowColor={glowColor}
     >
       <div className={styles.chartContainer} style={{ height }}>
         {children}

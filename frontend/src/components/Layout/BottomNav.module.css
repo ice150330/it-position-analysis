@@ -6,22 +6,16 @@
   z-index: var(--z-nav);
   padding: 6px;
   border-radius: var(--radius-full);
-  background: var(--bg-nebula);
+  background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-light);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.5),
-    0 0 0 1px var(--color-aurora-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border-subtle);
+  box-shadow: var(--glass-shadow);
   transition: all var(--transition-normal);
 }
 
 .bottomNav:hover {
-  box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.6),
-    0 0 20px var(--color-aurora-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: var(--glass-shadow), 0 8px 32px rgba(0, 0, 0, 0.1);
   transform: translateX(-50%) translateY(-2px);
 }
 
@@ -56,7 +50,7 @@
 }
 
 .navItem.active {
-  color: var(--color-aurora);
+  color: var(--color-primary);
 }
 
 .iconWrapper {
@@ -66,7 +60,7 @@
 }
 
 .active .iconWrapper {
-  filter: drop-shadow(0 0 8px var(--color-aurora-glow));
+  /* No glow effect - minimal design */
 }
 
 .label {
@@ -83,8 +77,8 @@
   width: 20px;
   height: 3px;
   border-radius: 2px;
-  background: var(--color-aurora);
-  box-shadow: 0 0 10px var(--color-aurora-glow);
+  background: var(--color-primary);
+  /* No glow - minimal design */
 }
 
 .moreButton {
@@ -100,10 +94,11 @@
   z-index: var(--z-nav);
   padding: 8px;
   border-radius: var(--radius-lg);
-  background: var(--bg-nebula);
+  background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-light);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-subtle);
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   gap: 4px;

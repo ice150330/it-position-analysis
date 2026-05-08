@@ -18,10 +18,9 @@ const ScrollProgress: React.FC = () => {
         left: 0,
         right: 0,
         height: '2px',
-        background: 'linear-gradient(90deg, var(--color-aurora), var(--color-purple))',
+        background: 'var(--color-primary)',
         transformOrigin: '0%',
         zIndex: 9999,
-        boxShadow: '0 0 10px rgba(0, 240, 255, 0.5)',
       }}
     />
   );

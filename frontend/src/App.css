@@ -1,5 +1,5 @@
 @import './styles/theme.css';
-@import './styles/animations.css';
+@import './styles/globals.css';
 
 * {
   margin: 0;
@@ -13,30 +13,31 @@ html {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background: var(--bg-deep);
+  background: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* ECharts tooltip dark theme override */
+/* ECharts tooltip theme override */
 .echarts-tooltip {
-  background: var(--bg-nebula) !important;
+  background: var(--chart-tooltip-bg) !important;
   backdrop-filter: var(--glass-blur) !important;
-  border: 1px solid var(--border-light) !important;
+  border: 1px solid var(--chart-tooltip-border) !important;
   border-radius: var(--radius-md) !important;
-  color: var(--text-primary) !important;
+  color: var(--chart-tooltip-text) !important;
   box-shadow: var(--glass-shadow) !important;
   font-family: inherit !important;
 }
 
 .echarts-tooltip .tooltip-title {
-  color: var(--color-aurora) !important;
+  color: var(--color-primary) !important;
   font-weight: 600 !important;
 }

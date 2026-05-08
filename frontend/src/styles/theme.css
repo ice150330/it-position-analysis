@@ -1,61 +1,68 @@
 /* ============================================
-   IT Analytics Platform — Aurora Neon Glass
-   Design System CSS Variables
+   IT Analytics Platform — Minimal Glass Design
+   Light Theme (Default) + Dark Theme
    ============================================ */
 
+/* ===== LIGHT THEME (Default) ===== */
 :root {
-  /* Primary accent colors */
-  --color-aurora: #00f0ff;
-  --color-aurora-dim: rgba(0, 240, 255, 0.6);
-  --color-aurora-glow: rgba(0, 240, 255, 0.3);
-  --color-purple: #b829ff;
-  --color-purple-dim: rgba(184, 41, 255, 0.6);
-  --color-purple-glow: rgba(184, 41, 255, 0.3);
-  --color-pink: #ff2d95;
-  --color-pink-dim: rgba(255, 45, 149, 0.6);
-  --color-pink-glow: rgba(255, 45, 149, 0.3);
-  --color-orange: #ff9500;
-  --color-orange-dim: rgba(255, 149, 0, 0.6);
-  --color-orange-glow: rgba(255, 149, 0, 0.3);
-  --color-green: #00ffa3;
-  --color-green-dim: rgba(0, 255, 163, 0.6);
-  --color-green-glow: rgba(0, 255, 163, 0.3);
-  --color-red: #ff3860;
-  --color-red-dim: rgba(255, 56, 96, 0.6);
-  --color-red-glow: rgba(255, 56, 96, 0.3);
+  /* Primary accent - Low saturation indigo */
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-active: #3730A3;
+  --color-primary-light: rgba(79, 70, 229, 0.12);
+  --color-primary-border: rgba(79, 70, 229, 0.25);
 
-  /* Background layers */
-  --bg-deep: #050508;
-  --bg-nebula: #0a0a12;
-  --bg-galaxy: #0f0f1e;
-  --bg-elevated: rgba(255, 255, 255, 0.03);
-  --bg-hover: rgba(255, 255, 255, 0.06);
+  /* Secondary colors - Low saturation */
+  --color-secondary: #0D9488;
+  --color-secondary-light: rgba(13, 148, 136, 0.12);
+  --color-tertiary: #D97706;
+  --color-tertiary-light: rgba(217, 119, 6, 0.12);
+  --color-quaternary: #7C3AED;
+  --color-quaternary-light: rgba(124, 58, 237, 0.12);
+
+  /* Background layers - Light minimal */
+  --bg-base: #F4F6F8;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: rgba(255, 255, 255, 0.72);
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.08);
 
   /* Text hierarchy */
-  --text-primary: rgba(255, 255, 255, 0.95);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
-  --text-muted: rgba(255, 255, 255, 0.25);
+  --text-primary: #1E293B;
+  --text-secondary: #475569;
+  --text-tertiary: #94A3B8;
+  --text-muted: #CBD5E1;
 
-  /* Border transparency levels */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-light: rgba(255, 255, 255, 0.1);
-  --border-medium: rgba(255, 255, 255, 0.15);
-  --border-glow: rgba(0, 240, 255, 0.2);
+  /* Border colors */
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-light: rgba(0, 0, 0, 0.1);
+  --border-medium: rgba(0, 0, 0, 0.15);
+  --border-strong: rgba(0, 0, 0, 0.25);
 
-  /* Glass morphism system */
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-blur: blur(24px) saturate(180%);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Glass morphism - Light */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-border-subtle: rgba(255, 255, 255, 0.3);
+  --glass-blur: blur(16px);
+  --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  /* Glow effects */
-  --glow-aurora: 0 0 20px rgba(0, 240, 255, 0.3), 0 0 40px rgba(0, 240, 255, 0.15);
-  --glow-purple: 0 0 20px rgba(184, 41, 255, 0.3), 0 0 40px rgba(184, 41, 255, 0.15);
-  --glow-pink: 0 0 20px rgba(255, 45, 149, 0.3), 0 0 40px rgba(255, 45, 149, 0.15);
-  --glow-orange: 0 0 20px rgba(255, 149, 0, 0.3), 0 0 40px rgba(255, 149, 0, 0.15);
-  --glow-green: 0 0 20px rgba(0, 255, 163, 0.3), 0 0 40px rgba(0, 255, 163, 0.15);
-  --glow-text: 0 0 20px rgba(0, 240, 255, 0.5);
+  /* KPI Card glass */
+  --glass-card-bg: rgba(255, 255, 255, 0.75);
+  --glass-card-border: rgba(255, 255, 255, 0.4);
+  --glass-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+
+  /* Chart colors - Light mode */
+  --chart-grid: rgba(30, 41, 59, 0.08);
+  --chart-axis: #CBD5E1;
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.95);
+  --chart-tooltip-border: #E2E8F0;
+  --chart-tooltip-text: #1E293B;
+
+  /* Status colors */
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+  --color-info: #2563EB;
 
   /* Spacing scale */
   --space-xs: 4px;
@@ -75,34 +82,76 @@
 
   /* Transition presets */
   --transition-fast: 150ms ease;
-  --transition-normal: 300ms ease;
-  --transition-slow: 500ms ease;
-  --transition-bounce: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+  --transition-bounce: 500ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Z-index scale */
   --z-background: -1;
   --z-content: 1;
   --z-sticky: 10;
-  --z-filter: 20;
   --z-nav: 50;
   --z-modal: 100;
   --z-tooltip: 200;
 }
 
-/* Gradient text effect */
+/* ===== DARK THEME ===== */
+.dark {
+  /* Primary accent - Same indigo for consistency */
+  --color-primary: #818CF8;
+  --color-primary-hover: #A5B4FC;
+  --color-primary-active: #6366F1;
+  --color-primary-light: rgba(129, 140, 248, 0.15);
+  --color-primary-border: rgba(129, 140, 248, 0.3);
+
+  /* Background layers - Dark minimal */
+  --bg-base: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-elevated: rgba(30, 41, 59, 0.72);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+
+  /* Text hierarchy */
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-muted: #475569;
+
+  /* Border colors */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.25);
+
+  /* Glass morphism - Dark */
+  --glass-bg: rgba(30, 41, 59, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-subtle: rgba(255, 255, 255, 0.04);
+  --glass-blur: blur(16px);
+  --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  /* KPI Card glass */
+  --glass-card-bg: rgba(30, 41, 59, 0.75);
+  --glass-card-border: rgba(255, 255, 255, 0.06);
+  --glass-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+
+  /* Chart colors - Dark mode */
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-axis: #64748B;
+  --chart-tooltip-bg: rgba(30, 41, 59, 0.95);
+  --chart-tooltip-border: #334155;
+  --chart-tooltip-text: #F1F5F9;
+}
+
+/* ===== GRADIENT TEXT ===== */
 .gradient-text {
-  background: linear-gradient(135deg, var(--color-aurora) 0%, var(--color-purple) 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-quaternary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Neon glow text effect */
-.glow-text {
-  text-shadow: var(--glow-text);
-}
-
-/* Base glass morphism class */
+/* ===== BASE GLASS MORPHISM ===== */
 .glass {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -112,29 +161,33 @@
   box-shadow: var(--glass-shadow);
 }
 
-/* Glass with hover interaction */
-.glass-hover {
-  transition: box-shadow var(--transition-normal), border-color var(--transition-normal), background var(--transition-normal);
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
 }
 
-.glass-hover:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-glow);
-  box-shadow: var(--glow-aurora), var(--glass-shadow);
+.glass-panel:hover {
+  box-shadow: var(--glass-shadow), 0 8px 32px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
-/* Focus ring for accessibility */
+/* ===== FOCUS RING ===== */
 .focus-ring:focus-visible {
-  outline: 2px solid var(--color-aurora);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-/* Smooth scrolling */
+/* ===== SMOOTH SCROLLING ===== */
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
+/* ===== CUSTOM SCROLLBAR ===== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -153,13 +206,13 @@ html {
   background: var(--border-medium);
 }
 
-/* Selection styling */
+/* ===== SELECTION ===== */
 ::selection {
-  background: var(--color-aurora-glow);
+  background: var(--color-primary-light);
   color: var(--text-primary);
 }
 
-/* Reduced motion support */
+/* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

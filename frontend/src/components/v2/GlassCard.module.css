@@ -1,145 +1,129 @@
-/* 玻璃拟态卡片样式 v2.0 */
-/* 深色科技感主题 */
+/* Glass Card Styles - Minimal Glass Design */
+/* Clean, low-saturation, no glow effects */
 
 .glassCard {
   position: relative;
-  background: linear-gradient(
-    145deg,
-    rgba(30, 41, 59, 0.8) 0%,
-    rgba(15, 23, 42, 0.6) 100%
-  );
-  border: 1px solid rgba(0, 212, 255, 0.2);
-  border-radius: 12px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-card-shadow);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 }
 
-/* 霓虹发光效果 */
-.glow-primary {
-  box-shadow: 
-    0 0 10px rgba(0, 212, 255, 0.2),
-    0 0 20px rgba(0, 212, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.glow-purple {
-  border-color: rgba(124, 58, 237, 0.4);
-  box-shadow: 
-    0 0 10px rgba(124, 58, 237, 0.2),
-    0 0 20px rgba(124, 58, 237, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.glow-orange {
-  border-color: rgba(245, 158, 11, 0.4);
-  box-shadow: 
-    0 0 10px rgba(245, 158, 11, 0.2),
-    0 0 20px rgba(245, 158, 11, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.glow-green {
-  border-color: rgba(34, 197, 94, 0.4);
-  box-shadow: 
-    0 0 10px rgba(34, 197, 94, 0.2),
-    0 0 20px rgba(34, 197, 94, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-/* 角落发光装饰 */
-.cornerGlow {
-  position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    circle,
-    rgba(0, 212, 255, 0.1) 0%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-/* 卡片头部 */
+/* Card header */
 .cardHeader {
-  padding: 16px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .cardTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  color: #f1f5f9;
-  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
 }
 
 .cardContent {
-  padding: 20px;
+  padding: var(--space-lg);
 }
 
-/* 统计卡片样式 */
+/* Stat card styles */
 .statCard {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 8px;
+  gap: var(--space-md);
+  padding: var(--space-sm);
 }
 
 .statIcon {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(124, 58, 237, 0.2) 100%);
-  border-radius: 12px;
-  font-size: 28px;
-  color: #00d4ff;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  transition: all var(--transition-normal);
+}
+
+.statIcon.primary {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+}
+
+.statIcon.secondary {
+  color: var(--color-secondary);
+  background: var(--color-secondary-light);
+  border: 1px solid rgba(13, 148, 136, 0.2);
+}
+
+.statIcon.tertiary {
+  color: var(--color-tertiary);
+  background: var(--color-tertiary-light);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+.statIcon.quaternary {
+  color: var(--color-quaternary);
+  background: var(--color-quaternary-light);
+  border: 1px solid rgba(124, 58, 237, 0.2);
 }
 
 .statInfo {
   flex: 1;
+  min-width: 0;
 }
 
 .statTitle {
-  font-size: 14px;
-  color: #94a3b8;
+  font-size: 13px;
+  color: var(--text-tertiary);
   margin-bottom: 4px;
+  letter-spacing: 0.3px;
 }
 
 .statValue {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text-primary);
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .statUnit {
-  font-size: 16px;
-  font-weight: 400;
-  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
   margin-left: 4px;
 }
 
 .statTrend {
-  font-size: 14px;
-  font-weight: 500;
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  transition: all var(--transition-fast);
 }
 
 .trendUp {
-  color: #22c55e;
+  color: var(--color-success);
+  background: rgba(5, 150, 105, 0.1);
 }
 
 .trendDown {
-  color: #ef4444;
+  color: var(--color-error);
+  background: rgba(220, 38, 38, 0.1);
 }
 
-/* 图表卡片样式 */
+/* Chart card styles */
 .chartCardHeader {
   display: flex;
   justify-content: space-between;
@@ -148,37 +132,31 @@
 }
 
 .chartCardExtra {
-  font-size: 14px;
-  color: #94a3b8;
+  font-size: 13px;
+  color: var(--text-tertiary);
 }
 
 .chartContainer {
   width: 100%;
 }
 
-/* 悬浮效果增强 */
-.glassCard:hover {
-  border-color: rgba(0, 212, 255, 0.4);
-}
-
-.glassCard:hover .cornerGlow {
-  opacity: 1.5;
-}
-
-/* 动画关键帧 */
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 
-      0 0 10px rgba(0, 212, 255, 0.2),
-      0 0 20px rgba(0, 212, 255, 0.1);
+/* Responsive */
+@media (max-width: 768px) {
+  .statCard {
+    padding: var(--space-sm);
+    gap: var(--space-sm);
   }
-  50% {
-    box-shadow: 
-      0 0 15px rgba(0, 212, 255, 0.3),
-      0 0 30px rgba(0, 212, 255, 0.2);
-  }
-}
 
-.animate-pulse {
-  animation: pulse-glow 2s ease-in-out infinite;
+  .statIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .statValue {
+    font-size: 22px;
+  }
+
+  .cardContent {
+    padding: var(--space-md);
+  }
 }

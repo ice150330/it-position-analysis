@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import Header from './components/Layout/Header';
 import BottomNav from './components/Layout/BottomNav';
 import ScrollProgress from './components/Layout/ScrollProgress';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -47,7 +48,8 @@ function App() {
     <Router>
       <div className="app">
         <ScrollProgress />
-        <div className="page-content">
+        <Header />
+        <div className="page-content" style={{ paddingTop: '80px' }}>
           <AnimatedRoutes />
         </div>
         <BottomNav />

@@ -1,3 +1,5 @@
+/* KpiCard Styles - Minimal Glass Design */
+
 .kpiCard {
   display: flex;
   align-items: center;
@@ -13,60 +15,31 @@
   justify-content: center;
   border-radius: var(--radius-md);
   flex-shrink: 0;
-  color: var(--color-aurora);
-  background: var(--color-aurora-glow);
-  border: 1px solid var(--color-aurora-dim);
-  box-shadow: 0 0 15px var(--color-aurora-glow);
   transition: all var(--transition-normal);
 }
 
-.iconWrapper:hover {
-  box-shadow: 0 0 25px var(--color-aurora-glow);
-  transform: scale(1.05);
+.iconWrapper.primary {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
 }
 
-.iconWrapper.purple {
-  color: var(--color-purple);
-  background: var(--color-purple-glow);
-  border-color: var(--color-purple-dim);
-  box-shadow: 0 0 15px var(--color-purple-glow);
+.iconWrapper.secondary {
+  color: var(--color-secondary);
+  background: var(--color-secondary-light);
+  border: 1px solid rgba(13, 148, 136, 0.2);
 }
 
-.iconWrapper.purple:hover {
-  box-shadow: 0 0 25px var(--color-purple-glow);
+.iconWrapper.tertiary {
+  color: var(--color-tertiary);
+  background: var(--color-tertiary-light);
+  border: 1px solid rgba(217, 119, 6, 0.2);
 }
 
-.iconWrapper.pink {
-  color: var(--color-pink);
-  background: var(--color-pink-glow);
-  border-color: var(--color-pink-dim);
-  box-shadow: 0 0 15px var(--color-pink-glow);
-}
-
-.iconWrapper.pink:hover {
-  box-shadow: 0 0 25px var(--color-pink-glow);
-}
-
-.iconWrapper.orange {
-  color: var(--color-orange);
-  background: var(--color-orange-glow);
-  border-color: var(--color-orange-dim);
-  box-shadow: 0 0 15px var(--color-orange-glow);
-}
-
-.iconWrapper.orange:hover {
-  box-shadow: 0 0 25px var(--color-orange-glow);
-}
-
-.iconWrapper.green {
-  color: var(--color-green);
-  background: var(--color-green-glow);
-  border-color: var(--color-green-dim);
-  box-shadow: 0 0 15px var(--color-green-glow);
-}
-
-.iconWrapper.green:hover {
-  box-shadow: 0 0 25px var(--color-green-glow);
+.iconWrapper.quaternary {
+  color: var(--color-quaternary);
+  background: var(--color-quaternary-light);
+  border: 1px solid rgba(124, 58, 237, 0.2);
 }
 
 .content {
@@ -89,10 +62,12 @@
   display: flex;
   align-items: baseline;
   gap: 4px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .prefix, .suffix {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -110,21 +85,13 @@
 }
 
 .positive {
-  color: var(--color-green);
-  background: var(--color-green-glow);
-}
-
-.positive:hover {
-  background: rgba(0, 255, 163, 0.2);
+  color: var(--color-success);
+  background: rgba(5, 150, 105, 0.1);
 }
 
 .negative {
-  color: var(--color-red);
-  background: var(--color-red-glow);
-}
-
-.negative:hover {
-  background: rgba(255, 56, 96, 0.2);
+  color: var(--color-error);
+  background: rgba(220, 38, 38, 0.1);
 }
 
 @media (max-width: 768px) {
