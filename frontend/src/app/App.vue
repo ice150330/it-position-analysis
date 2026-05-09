@@ -23,7 +23,7 @@ const currentTheme = computed(() => themeStore.currentTheme)
       <Header />
 
       <main class="content pt-[120px]">
-        <div class="w-[80vw] max-w-[1400px] mx-auto">
+        <div class="w-[80%] max-w-[1400px] mx-auto">
           <RouterView v-slot="{ Component }">
             <Transition name="page" mode="out-in">
               <component :is="Component" />
