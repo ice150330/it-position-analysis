@@ -17,7 +17,7 @@
   --glass-gaussian-bg: rgba(255, 255, 255, 0.72);
   --glass-thick-bg: rgba(255, 255, 255, 0.75);
   --glass-float-bg: rgba(255, 255, 255, 0.82);
-  --glass-header-bg: rgba(255, 255, 255, 0.72);
+  --glass-header-bg: rgba(255, 255, 255, 0.55);
   --glass-border-light: rgba(255, 255, 255, 0.5);
   --glass-border-strong: rgba(255, 255, 255, 0.6);
   --glass-border-float: rgba(255, 255, 255, 0.55);
@@ -199,7 +199,7 @@
   --glass-gaussian-bg: rgba(15, 23, 42, 0.72);
   --glass-thick-bg: rgba(15, 23, 42, 0.75);
   --glass-float-bg: rgba(15, 23, 42, 0.82);
-  --glass-header-bg: rgba(15, 23, 42, 0.72);
+  --glass-header-bg: rgba(15, 23, 42, 0.55);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-border-light: rgba(255, 255, 255, 0.1);
   --glass-border-strong: rgba(255, 255, 255, 0.12);

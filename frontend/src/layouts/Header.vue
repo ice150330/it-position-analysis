@@ -18,7 +18,7 @@ const pageSubtitle = computed(() => headerInfo?.subtitle?.value || '洞察招聘
     class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[80vw] max-w-[1200px]"
   >
     <div
-      class="header-glass flex items-center justify-between px-6 h-[72px] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.25)]"
+      class="header-glass flex items-center justify-between px-6 h-[72px]"
     >
       <!-- Left: Logo + Brand -->
       <div
