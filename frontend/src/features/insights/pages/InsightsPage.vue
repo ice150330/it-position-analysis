@@ -24,6 +24,7 @@ const activeTab = ref('forecast')
 // 技术预测
 const forecastData = ref<TechForecast | null>(null)
 const forecastLoading = ref(false)
+const forecastError = ref('')
 const selectedSkill = ref('Python')
 
 const skillOptions = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI/ML', '算法']
@@ -95,7 +96,7 @@ const forecastChartOption = computed(() => {
       {
         name: '预测值',
         type: 'line',
-        data: predictions.map(f => [f.predicted_count, f.confidence]),
+        data: predictions.map(f => f.predicted_count),
         smooth: true,
         lineStyle: { color: theme.value.color[2], width: 2, type: 'dashed' },
         itemStyle: { color: theme.value.color[2] },
@@ -124,8 +125,12 @@ const forecastChartOption = computed(() => {
 // 加载预测数据
 async function loadForecast() {
   forecastLoading.value = true
+  forecastError.value = ''
   try {
     forecastData.value = await getTechForecast(selectedSkill.value, 6)
+  } catch (err: any) {
+    forecastError.value = err?.message || '加载预测数据失败'
+    console.error('加载预测数据失败:', err)
   } finally {
     forecastLoading.value = false
   }
@@ -140,6 +145,8 @@ async function loadCareerPath() {
       careerForm.value.targetRole,
       careerForm.value.yearsExp
     )
+  } catch (err: any) {
+    console.error('加载职业路径失败:', err)
   } finally {
     careerLoading.value = false
   }
@@ -151,6 +158,8 @@ async function loadMatch() {
   matchLoading.value = true
   try {
     matchData.value = await matchJobs(matchQuery.value, 5)
+  } catch (err: any) {
+    console.error('智能匹配失败:', err)
   } finally {
     matchLoading.value = false
   }
@@ -364,8 +373,7 @@ function onTabChange(tab: string) {
               <div
                 v-for="(job, idx) in matchData.matches"
                 :key="idx"
-                class="GlassCard p-4"
-              >
+                <GlassCard class="p-4">
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
                     <div class="font-semibold text-theme-dark">{{ job.job_name }}</div>

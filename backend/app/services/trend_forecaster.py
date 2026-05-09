@@ -170,10 +170,8 @@ class TrendForecaster:
             row = forecast.iloc[i]
             predictions.append({
                 "month": row['ds'].strftime('%Y-%m'),
-                "predicted_jobs": int(row['yhat']),
-                "lower_bound": int(row['yhat_lower']),
-                "upper_bound": int(row['yhat_upper']),
-                "trend": "up" if row['trend'] > 0 else "down"
+                "predicted_count": int(row['yhat']),
+                "confidence": 0.85 if periods <= 3 else 0.65
             })
 
         # 计算增长率
@@ -184,16 +182,16 @@ class TrendForecaster:
         self.forecasts[skill] = {
             "predictions": predictions,
             "growth_rate": round(growth_rate, 2),
-            "confidence": "high" if periods <= 3 else "medium"
+            "confidence": 0.85 if periods <= 3 else 0.65
         }
 
         return {
             "skill": skill,
-            "forecast": predictions,
+            "forecasts": predictions,
             "growth_rate": round(growth_rate, 2),
             "current_demand": int(current),
             "predicted_demand": int(future_val),
-            "confidence": "high" if periods <= 3 else "medium"
+            "confidence": 0.85 if periods <= 3 else 0.65
         }
 
     def _simplified_forecast(self, skill: str, periods: int) -> dict[str, Any]:
@@ -217,21 +215,19 @@ class TrendForecaster:
 
             predictions.append({
                 "month": date.strftime('%Y-%m'),
-                "predicted_jobs": max(0, predicted),
-                "lower_bound": max(0, int(predicted * 0.8)),
-                "upper_bound": int(predicted * 1.2),
-                "trend": "up" if avg_growth > 0 else "down"
+                "predicted_count": max(0, predicted),
+                "confidence": 0.45
             })
 
         growth_rate = (avg_growth / last_value * 100) if last_value > 0 else 0
 
         return {
             "skill": skill,
-            "forecast": predictions,
+            "forecasts": predictions,
             "growth_rate": round(growth_rate * periods, 2),
             "current_demand": int(last_value),
-            "predicted_demand": predictions[-1]["predicted_jobs"],
-            "confidence": "low",
+            "predicted_demand": predictions[-1]["predicted_count"],
+            "confidence": 0.45,
             "note": "使用简化预测模型"
         }
 

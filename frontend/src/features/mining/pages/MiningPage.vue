@@ -20,6 +20,7 @@ const { theme } = useEchartsTheme()
 
 const predictResult = ref<MiningPredictResult | null>(null)
 const predictLoading = ref(false)
+const predictError = ref('')
 const activeTab = ref('predict')
 
 // 聚类数据
@@ -63,6 +64,7 @@ const techOptions = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI/ML
 
 async function handlePredict() {
   predictLoading.value = true
+  predictError.value = ''
   try {
     const res = await miningPredict({
       experience: form.value.experience,
@@ -71,6 +73,9 @@ async function handlePredict() {
       city: form.value.city,
     })
     if (res.success) predictResult.value = res.data
+  } catch (err: any) {
+    predictError.value = err?.message || '薪资预测失败'
+    console.error('薪资预测失败:', err)
   } finally {
     predictLoading.value = false
   }
@@ -114,6 +119,8 @@ async function loadClusterData() {
   try {
     const res = await getClusterData(5)
     if (res.success) clusterData.value = res.data
+  } catch (err: any) {
+    console.error('加载聚类数据失败:', err)
   } finally {
     clusterLoading.value = false
   }
@@ -124,6 +131,8 @@ async function loadAnomalyData() {
   try {
     const res = await getAnomalies(1.5)
     if (res.success) anomalyData.value = res.data
+  } catch (err: any) {
+    console.error('加载异常数据失败:', err)
   } finally {
     anomalyLoading.value = false
   }
@@ -135,6 +144,8 @@ async function handleRecommend() {
   try {
     const res = await recommendJobs({ query: recommendQuery.value, top_k: 10 })
     if (res.success) recommendData.value = res.data.recommendations
+  } catch (err: any) {
+    console.error('职位推荐失败:', err)
   } finally {
     recommendLoading.value = false
   }
@@ -367,8 +378,7 @@ function onTabChange(tab: string) {
             <div
               v-for="job in recommendData"
               :key="job.job_id"
-              class="GlassCard p-4"
-            >
+              <GlassCard class="p-4">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="font-semibold text-theme-dark">{{ job.job_name }}</div>

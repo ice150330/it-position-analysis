@@ -29,6 +29,7 @@ const overviewData = ref<V2OverviewResult | null>(null)
 // 福利数据
 const jobs = ref<Job[]>([])
 const jobsLoading = ref(false)
+const jobsError = ref('')
 
 // Tab配置
 const tabs = [
@@ -52,12 +53,22 @@ async function loadCompanies() {
   }
 }
 
+// 解析福利字符串为数组
+function parseWelfare(jobWel: string | undefined): string[] {
+  if (!jobWel) return []
+  return jobWel.split(/[,，]/).map(s => s.trim()).filter(Boolean)
+}
+
 // 加载福利数据
 async function loadWelfareData() {
   jobsLoading.value = true
+  jobsError.value = ''
   try {
     const res = await getJobs({ page_size: 100 })
-    jobs.value = res.jobs
+    jobs.value = res.data.jobs
+  } catch (err: any) {
+    jobsError.value = err?.message || '加载福利数据失败'
+    console.error('加载福利数据失败:', err)
   } finally {
     jobsLoading.value = false
   }
@@ -67,7 +78,8 @@ async function loadWelfareData() {
 const welfareStats = computed(() => {
   const counter = new Map<string, number>()
   jobs.value.forEach(job => {
-    job.welfare?.forEach(w => counter.set(w, (counter.get(w) || 0) + 1))
+    const welfareList = parseWelfare((job as any).job_wel)
+    welfareList.forEach(w => counter.set(w, (counter.get(w) || 0) + 1))
   })
   return Array.from(counter.entries())
     .map(([name, count]) => ({ name, count }))
