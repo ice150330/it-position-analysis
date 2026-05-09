@@ -19,7 +19,12 @@ const currentTheme = computed(() => themeStore.currentTheme)
         class="fixed top-[-80px] left-1/2 -translate-x-1/2 w-[70vw] h-[200px] rounded-full opacity-30 pointer-events-none z-0"
         style="background: radial-gradient(ellipse, rgba(var(--t-primary-rgb), 0.25), transparent 70%); filter: blur(60px);"
       />
+
+      <!-- Header placeholder: ensures content never overlaps with fixed Header -->
+      <div class="header-spacer" />
+
       <Header />
+
       <main class="content">
         <div class="w-[80vw] max-w-[1400px] mx-auto">
           <RouterView v-slot="{ Component }">
@@ -33,3 +38,12 @@ const currentTheme = computed(() => themeStore.currentTheme)
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Spacer occupies space in document flow so fixed Header never covers content */
+.header-spacer {
+  height: 120px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+</style>
