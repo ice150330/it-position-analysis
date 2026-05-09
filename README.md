@@ -54,7 +54,7 @@
 ### 设计亮点
 - 🎨 **浅色玻璃拟态 UI** - 多层次玻璃质感（`.glass-thick` / `.glass-float` / `.header-glass`）
 - 🌌 **主题色星空背景** - 柔和的 twinkling starfield 与主题色联动
-- 🪟 **悬浮胶囊 Header** - 顶部居中悬浮 1200px 大胶囊，内容从下方滚动经过
+- 🪟 **悬浮胶囊 Header** - 顶部居中悬浮 1400px 大胶囊，内容从下方滚动经过
 - 🎭 **8 套主题色** - indigo / teal / amber / violet / rose / cyan / copper / sage，每个页面独立配色
 - 🌓 **深色 / 浅色双模式** - 通过 Header 按钮切换，跟随系统并持久化到 localStorage
 - ⚡ **动态 ECharts 主题** - 图表色板从 CSS 变量实时生成，主题/暗色切换无需重载
@@ -263,16 +263,26 @@ it-position-analysis/
 │
 ├── frontend/                   # 前端 (Vue 3 + Tailwind)
 │   ├── src/
-│   │   ├── main.ts             # Vue 入口
-│   │   ├── App.vue             # 根组件（挂载 Header / DockNav / RouterView）
-│   │   ├── router/index.ts     # 6 路由 + 路由级主题切换
-│   │   ├── stores/             # Pinia (app, filters)
-│   │   ├── layouts/Header.vue  # 悬浮胶囊 Header
-│   │   ├── components/         # GlassCard / ChartCard / TabBar / DockNav / GlassButton
-│   │   ├── composables/        # useEchartsTheme / useAutoScale
-│   │   ├── views/              # 6 个页面 (Overview/Analytics/Mining/Explore/Insights/Compare)
-│   │   ├── services/api.ts     # axios API 封装
-│   │   ├── types/              # TypeScript 类型
+│   │   ├── app/                # 应用入口
+│   │   │   ├── main.ts         # Vue 入口
+│   │   │   ├── App.vue         # 根组件（Header / DockNav / RouterView）
+│   │   │   └── router/         # 6 路由 + 路由级主题切换
+│   │   ├── features/           # Feature-Based 页面模块
+│   │   │   ├── overview/       # 市场概览
+│   │   │   ├── analytics/      # 多维分析
+│   │   │   ├── mining/         # 数据挖掘
+│   │   │   ├── explore/        # 数据探索
+│   │   │   ├── insights/       # 智能洞察
+│   │   │   └── compare/        # 多维对比
+│   │   ├── shared/             # 共享资源
+│   │   │   ├── ui/             # GlassCard / ChartCard / DockNav / GlassButton
+│   │   │   ├── api/            # axios API 封装
+│   │   │   ├── composables/    # useEchartsTheme / useAutoScale
+│   │   │   ├── types/          # TypeScript 类型
+│   │   │   └── utils/          # 工具函数
+│   │   ├── layouts/            # Header.vue / DockNav.vue
+│   │   ├── stores/             # Pinia (theme, filters)
+│   │   ├── assets/             # 静态资源
 │   │   └── styles/             # theme.css / global.scss / card-theme.css
 │   ├── tailwind.config.ts
 │   ├── vite.config.ts          # /api 代理到 :8000，echarts 单独打包
