@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     app_version: str = "3.1.0"
     debug: bool = False
 
-    # Database
-    database_url: str = "sqlite:///data/jobs.db"
+    # Database (relative to project root)
+    database_url: str = "sqlite:///database/jobs.db"
     db_pool_size: int = 5
     db_max_overflow: int = 10
 

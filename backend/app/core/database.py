@@ -25,7 +25,12 @@ class DatabaseManager:
     def _init(self) -> None:
         self._local = threading.local()
         self._settings = get_settings()
-        self._db_path = self._settings.database_url.replace("sqlite:///", "")
+        db_url = self._settings.database_url
+        if db_url.startswith("sqlite:///"):
+            rel_path = db_url.replace("sqlite:///", "")
+            self._db_path = str(self._settings.project_root / rel_path)
+        else:
+            self._db_path = db_url
 
     def _get_connection(self) -> sqlite3.Connection:
         """Get or create a thread-local connection."""
