@@ -13,7 +13,7 @@ const currentTheme = computed(() => themeStore.currentTheme)
     <!-- Twinkling starfield background -->
     <div class="starfield" />
 
-    <div class="canvas pt-[100px]">
+    <div class="canvas pt-[140px]">
       <!-- Top decorative blur orb – provides background color for Header backdrop-filter to blur -->
       <div
         class="fixed top-[-80px] left-1/2 -translate-x-1/2 w-[70vw] h-[200px] rounded-full opacity-30 pointer-events-none z-0"

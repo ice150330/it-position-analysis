@@ -115,7 +115,9 @@ async def get_jobs(
                     WHEN salary_min = salary_max THEN salary_min/1000 || 'k'
                     ELSE salary_min/1000 || 'k-' || salary_max/1000 || 'k'
                 END as salary_display,
-                SUBSTR(date, 1, 10) as date_str
+                SUBSTR(date, 1, 10) as date_str,
+                job_wel,
+                remote_work
             FROM jobs
             WHERE {where_sql}
             ORDER BY {order_sql}
@@ -133,7 +135,9 @@ async def get_jobs(
                 "job_edu": row[5],
                 "salary_avg": row[6],
                 "salary_display": row[7],
-                "date": row[8]
+                "date": row[8],
+                "job_wel": row[9],
+                "remote_work": bool(row[10])
             })
 
         return JobListResponse(data={

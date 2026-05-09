@@ -11,6 +11,7 @@
   --chart-tooltip-bg: rgba(255, 255, 255, 0.95);
   --chart-tooltip-border: rgba(203, 213, 225, 0.7);
   --chart-tooltip-text: #0F172A;
+  --chart-text-emphasis: #0F172A;
 
   /* Glass background variables (referenced by global.scss) */
   --glass-gaussian-bg: rgba(255, 255, 255, 0.72);
@@ -203,10 +204,11 @@
   --glass-border-light: rgba(255, 255, 255, 0.1);
   --glass-border-strong: rgba(255, 255, 255, 0.12);
   --glass-border-float: rgba(255, 255, 255, 0.1);
-  --chart-grid: rgba(148, 163, 184, 0.15);
-  --chart-tooltip-bg: rgba(15, 23, 42, 0.95);
-  --chart-tooltip-border: rgba(71, 85, 105, 0.6);
+  --chart-grid: rgba(148, 163, 184, 0.10);
+  --chart-tooltip-bg: rgba(15, 23, 42, 0.96);
+  --chart-tooltip-border: rgba(71, 85, 105, 0.5);
   --chart-tooltip-text: #F1F5F9;
+  --chart-text-emphasis: #F8FAFC;
   --starfield-dot: var(--t-primary);
   --starfield-dot-bright: var(--t-medium);
   --starfield-dot-dim: var(--t-muted);
