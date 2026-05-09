@@ -3,11 +3,12 @@ import { ref, computed, provide } from 'vue'
 import VChart from 'vue-echarts'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import GlassButton from '@/shared/ui/glass/GlassButton.vue'
-import TabBar from '@/shared/ui/tab/TabBar.vue'
+import ChartCard from '@/shared/ui/chart/ChartCard.vue'
 import { useEchartsTheme } from '@/shared/composables/useEchartsTheme'
 import {
   MapPin, DollarSign, GraduationCap, Code2,
   BarChart3, PieChart, Activity, Download,
+  AlertCircle, TrendingUp,
 } from 'lucide-vue-next'
 import { getCitySalary, getExpSalary, getSalaryDistribution, getTechTrends } from '@/shared/api'
 import type { CitySalary, ExpSalary, SalaryDistribution, TechTrend } from '@/shared/types'
@@ -25,9 +26,12 @@ const expData = ref<ExpSalary[]>([])
 const salaryDist = ref<SalaryDistribution[]>([])
 const techData = ref<TechTrend[]>([])
 const loading = ref(true)
-const activeTab = ref('city')
+const error = ref<string | null>(null)
+const updateTime = ref('')
 
 async function loadData() {
+  loading.value = true
+  error.value = null
   try {
     const [city, exp, salary, tech] = await Promise.all([
       getCitySalary(15),
@@ -39,8 +43,10 @@ async function loadData() {
     expData.value = (exp as { data: { exp_levels: ExpSalary[] } }).data.exp_levels
     salaryDist.value = (salary as { data: { bins: SalaryDistribution[] } }).data.bins
     techData.value = (tech as { data: { keywords: TechTrend[] } }).data.keywords
-  } catch (e) {
+    updateTime.value = new Date().toLocaleString('zh-CN')
+  } catch (e: any) {
     console.error(e)
+    error.value = e?.message || '数据加载失败，请稍后重试'
   } finally {
     loading.value = false
   }
@@ -193,20 +199,6 @@ function exportCSV() {
   alert('导出功能即将上线')
 }
 
-const tabs = [
-  { key: 'city', label: '城市分析', icon: MapPin },
-  { key: 'salary', label: '薪资分布', icon: DollarSign },
-  { key: 'experience', label: '经验趋势', icon: GraduationCap },
-  { key: 'tech', label: '技术热度', icon: Code2 },
-]
-
-const chartMap: Record<string, { option: any; height: number }> = {
-  city: { option: cityOption, height: 480 },
-  salary: { option: salaryOption, height: 440 },
-  experience: { option: expOption, height: 440 },
-  tech: { option: techOption, height: 460 },
-}
-
 const summaries = [
   { label: '覆盖城市', value: () => cityData.value.length, icon: BarChart3, accent: 'primary' },
   { label: '技术标签', value: () => techData.value.length, icon: PieChart, accent: 'accent1' },
@@ -226,17 +218,35 @@ function accentStyle(accent: string) {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <!-- Header -->
-    <div class="flex items-center justify-end">
-      <GlassButton variant="secondary" size="sm" @click="exportCSV">
-        <Download class="w-4 h-4 mr-1.5" stroke-width="2" />
-        导出数据
-      </GlassButton>
+  <div class="space-y-5">
+    <!-- 页面标题区 -->
+    <GlassCard class="p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-theme-dark flex items-center gap-2">
+            <TrendingUp class="w-7 h-7 card-icon-glow" />
+            多维分析
+          </h1>
+          <p class="text-sm text-secondary-text mt-1">城市排行 · 薪资分布 · 经验趋势 · 技术热度</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span v-if="updateTime" class="text-xs text-tertiary-text">更新于 {{ updateTime }}</span>
+          <GlassButton variant="secondary" size="sm" @click="exportCSV">
+            <Download class="w-4 h-4 mr-1.5" stroke-width="2" />
+            导出数据
+          </GlassButton>
+        </div>
+      </div>
+    </GlassCard>
+
+    <!-- 页面级错误 Banner -->
+    <div v-if="error" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
+      <AlertCircle class="w-5 h-5 text-red-500 shrink-0" />
+      <div class="text-sm text-red-600 font-medium">{{ error }}</div>
     </div>
 
-    <!-- Summary -->
-    <div class="grid grid-cols-4 gap-5">
+    <!-- KPI 卡片行 -->
+    <div class="grid grid-cols-4 gap-4">
       <GlassCard v-for="s in summaries" :key="s.label" class="p-5" variant="kpi">
         <div class="flex items-center gap-4">
           <component :is="s.icon" class="w-6 h-6" :class="s.accent === 'primary' ? 'card-icon-glow' : ''" :style="s.accent !== 'primary' ? accentStyle(s.accent) : {}" stroke-width="2" />
@@ -248,25 +258,27 @@ function accentStyle(accent: string) {
       </GlassCard>
     </div>
 
-    <!-- Chart -->
-    <GlassCard class="p-6">
-      <div class="flex items-center gap-2 mb-4">
-        <BarChart3 class="w-6 h-6 card-icon-glow" />
-        <h3 class="text-base font-bold text-theme-dark">数据可视化</h3>
+    <!-- 主内容区：平铺展示 -->
+    <div class="space-y-5">
+      <!-- 城市薪资排行（水平bar，全宽） -->
+      <ChartCard title="城市薪资排行" :icon="MapPin" :loading="loading" :error="error">
+        <VChart :option="cityOption" :theme="theme" autoresize style="height: 480px;" />
+      </ChartCard>
+
+      <!-- 薪资分布（垂直bar，占1/2）+ 经验趋势（line+面积，占1/2） -->
+      <div class="grid grid-cols-2 gap-5">
+        <ChartCard title="薪资分布" :icon="DollarSign" :loading="loading" :error="error">
+          <VChart :option="salaryOption" :theme="theme" autoresize style="height: 440px;" />
+        </ChartCard>
+        <ChartCard title="经验趋势" :icon="GraduationCap" :loading="loading" :error="error">
+          <VChart :option="expOption" :theme="theme" autoresize style="height: 440px;" />
+        </ChartCard>
       </div>
-      <TabBar :tabs="tabs" v-model:active="activeTab" />
-      <div class="mt-5">
-        <div v-if="loading" class="flex items-center justify-center text-tertiary-text text-base" :style="{ height: chartMap[activeTab].height + 'px' }">
-          加载中...
-        </div>
-        <VChart
-          v-else
-          :option="chartMap[activeTab].option.value"
-          :theme="theme"
-          autoresize
-          :style="{ height: chartMap[activeTab].height + 'px' }"
-        />
-      </div>
-    </GlassCard>
+
+      <!-- 技术热度排行（垂直bar，全宽） -->
+      <ChartCard title="技术热度排行" :icon="Code2" :loading="loading" :error="error">
+        <VChart :option="techOption" :theme="theme" autoresize style="height: 460px;" />
+      </ChartCard>
+    </div>
   </div>
 </template>
