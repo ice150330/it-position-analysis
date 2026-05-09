@@ -15,7 +15,7 @@ const pageSubtitle = computed(() => headerInfo?.subtitle?.value || '洞察招聘
 
 <template>
   <header
-    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[80vw] max-w-[1200px]"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[80%] max-w-[1400px]"
   >
     <div
       class="header-glass flex items-center justify-between px-6 h-[72px]"
