@@ -1,366 +1,228 @@
-# 多页面架构设计文档 V2.0
+# 架构演进文档 V3.0
 
-## 架构升级说明
+## 重构概述
 
-从单页Dashboard升级为**多页面数据平台**，新增数据挖掘算法模块，主题切换为浅色系。
+本项目经历了从 **V1 (React单页)** → **V2 (React多页)** → **V3 (Vue 3 全栈重构)** 的完整技术演进。
 
----
-
-## 页面规划 (5页)
-
-### 1. 首页 (Overview)
-**定位**: 数据总览与快速入口
-**路由**: `/`
-**功能**:
-- 4个核心指标卡片 (带动画数字)
-- 热门职位滚动列表 (Top 10)
-- 数据更新时间提示
-- 快捷导航入口 (4个页面入口)
-- 系统公告/提示
-
-**组件**:
-- `StatCard` - 统计卡片
-- `HotJobsTicker` - 热门职位滚动
-- `QuickNav` - 快捷导航
+本文档记录从 V2 到 V3 的重大架构变更。
 
 ---
 
-### 2. 城市分析 (City Analysis)
-**定位**: 地域维度深度分析
-**路由**: `/city`
-**功能**:
-- **中国地图热力图** - ECharts Map 展示薪资分布
-- **城市对比器** - 选择2-3个城市多维度对比
-- **薪资排名表** - 可排序表格 (城市/平均薪资/职位数/生活成本指数)
-- **城市详情弹窗** - 点击地图城市显示详细数据
+## 前端重构
 
-**新增API**:
-- `GET /api/v1/analysis/city-map` - 地图数据
-- `GET /api/v1/analysis/city-compare` - 城市对比
+### 框架迁移: React → Vue 3
 
-**组件**:
-- `ChinaMap` - 中国地图
-- `CityCompareTool` - 城市对比工具
-- `CityRankingTable` - 城市排名表格
+| 维度 | V2 (旧架构) | V3 (新架构) |
+|------|------------|------------|
+| **框架** | React 18 + Hooks | Vue 3.4 + Composition API + `<script setup>` |
+| **语言** | JavaScript | TypeScript 5.9 (严格类型) |
+| **构建** | Vite | Vite 5 (保持一致) |
+| **UI库** | Ant Design 5.x | **移除** — 改为自定义 Tailwind 组件 |
+| **CSS** | CSS Modules + Ant Design 主题 | Tailwind CSS 3.4 + SCSS + 玻璃拟态设计系统 |
+| **状态** | React Hooks (useState/useEffect) | Pinia 2.1 ( Composition API 风格 Store ) |
+| **路由** | react-router-dom | Vue Router 4 (hash 模式) |
+| **图表** | echarts-for-react | vue-echarts |
+| **图标** | Ant Design Icons | lucide-vue-next |
 
----
+### 设计系统重构
 
-### 3. 经验分析 (Experience Analysis)
-**定位**: 职业成长路径分析
-**路由**: `/experience`
-**功能**:
-- **薪资增长曲线** - 各阶段薪资趋势 (面积图)
-- **技能成长树** - 从初级到高级的技能路径图
-- **晋升时间线** - 各阶段平均年限统计
-- **学历薪资对比** - 不同学历薪资差异 (分组柱状图)
-- **经验分布饼图** - 各经验段占比
+**V2**: 浅色平面风格，Ant Design 组件为主，主色 `#2563eb`
 
-**新增API**:
-- `GET /api/v1/analysis/edu-salary` - 学历薪资对比
-- `GET /api/v1/analysis/exp-distribution` - 经验分布
+**V3**: 玻璃拟态 (Glassmorphism) 设计语言：
+- 5 级玻璃厚度 (`glass` / `glass-thick` / `glass-gaussian` / `glass-float` / `glass-strong`)
+- 毛玻璃背景 + 微边框高光 + 悬浮弹性动效
+- 闪烁星空背景营造科技感
+- 8 套动态主题色（每页面独立主题）
+- 深浅色模式一键切换，持久化到 localStorage
 
-**组件**:
-- `SalaryGrowthChart` - 薪资增长曲线
-- `SkillTree` - 技能树
-- `EduComparison` - 学历对比
+### 目录结构重构
 
----
+**V2 — 类型式分层 (Type-Based)**
+```
+src/
+├── components/        # 全局组件
+│   ├── Layout/
+│   ├── common/
+│   ├── city/
+│   ├── experience/
+│   ├── tech/
+│   └── mining/
+├── pages/             # 页面
+├── hooks/             # 自定义 Hooks
+├── services/          # API
+├── utils/
+└── theme.ts
+```
 
-### 4. 技术栈 (Tech Stack)
-**定位**: 技能维度与市场趋势
-**路由**: `/tech`
-**功能**:
-- **技能词云** - 职位关键词可视化 (ECharts WordCloud)
-- **技术趋势图** - 近2年技术热度变化 (折线图)
-- **技能关联网络** - 哪些技术常一起出现 (关系图)
-- **技术薪资矩阵** - 技术 × 经验 = 薪资 (热力图)
-- **热门技术Top20** - 排行榜
+**V3 — 功能式分层 (Feature-Based)**
+```
+src/
+├── app/               # 应用入口 (main.ts / App.vue / router / providers)
+├── features/          # 按页面划分的功能模块
+│   ├── overview/
+│   ├── analytics/
+│   ├── mining/
+│   ├── explore/
+│   ├── insights/
+│   └── compare/
+├── layouts/           # 布局组件
+├── shared/            # 共享层
+│   ├── api/           # Axios 客户端
+│   ├── ui/            # 设计系统 (GlassCard / GlassButton / ChartCard)
+│   ├── composables/   # 通用组合式函数
+│   ├── types/
+│   └── utils/
+├── stores/            # Pinia Store
+└── styles/            # 全局样式
+```
 
-**新增API**:
-- `GET /api/v1/analysis/tech-timeline` - 技术趋势时间线
-- `GET /api/v1/analysis/tech-correlation` - 技能关联
-- `GET /api/v1/analysis/tech-salary-matrix` - 薪资矩阵
+优势：
+- 功能内聚：每个 Feature 包含自己的页面、API、类型、组合式函数
+- 共享层显式隔离：`shared/` 目录明确标注可复用代码
+- 设计系统独立：`shared/ui/` 形成内部组件库
 
-**组件**:
-- `TechWordCloud` - 词云
-- `TechTrendLine` - 趋势图
-- `TechNetwork` - 技能网络
-- `SalaryMatrix` - 薪资矩阵
+### 状态管理重构
 
----
-
-### 5. 数据挖掘 (Data Mining) ⭐ 核心新增
-**定位**: 算法驱动的智能分析
-**路由**: `/mining`
-**功能**:
-
-#### A. 智能聚类 (K-Means)
-- 自动将职位分为5-8个类别
-- 展示每个类别的特征标签
-- 可视化聚类结果 (散点图)
-
-#### B. 薪资预测模型
-- 输入: 技术栈/经验/学历/城市
-- 输出: 预测薪资范围 + 置信度
-- 基于线性回归/决策树
-
-#### C. 相似职位推荐
-- 输入: 职位ID或技能描述
-- 输出: 最相似的5个职位
-- 基于余弦相似度
-
-#### D. 异常检测
-- 识别薪资异常高的职位
-- 识别技能要求不合理的职位
-- 箱线图展示异常点
-
-#### E. 数据洞察卡片
-- 自动发现的有趣数据规律
-- "Python+大数据平均薪资高出30%"
-- "3-5年经验跳槽涨幅最大"
-
-**新增API**:
-- `POST /api/v1/mining/cluster` - 聚类分析
-- `POST /api/v1/mining/predict` - 薪资预测
-- `POST /api/v1/mining/recommend` - 职位推荐
-- `GET /api/v1/mining/anomalies` - 异常检测
-- `GET /api/v1/mining/insights` - 数据洞察
-
-**组件**:
-- `ClusterScatter` - 聚类散点图
-- `SalaryPredictor` - 薪资预测器 (表单+结果)
-- `JobRecommender` - 职位推荐器
-- `AnomalyChart` - 异常检测图
-- `InsightCards` - 洞察卡片
-
----
-
-## 路由配置
-
+**V2**: 分散的 React Hooks 状态
 ```typescript
-// 路由结构
-/
-├── /                 # 首页
-├── /city             # 城市分析
-├── /experience       # 经验分析
-├── /tech             # 技术栈
-└── /mining           # 数据挖掘
+const [theme, setTheme] = useState('light')
+const [filters, setFilters] = useState({...})
+const [overview, setOverview] = useState(null)
+// ... 每个组件各自管理状态
+```
+
+**V3**: Pinia 集中式 Store
+```typescript
+// themeStore — 主题与深浅色模式
+themeStore.currentTheme   // 8套主题切换
+themeStore.colorMode      // light | dark
+themeStore.toggleColorMode()
+
+// appStore — 全局应用状态
+appStore.isLoading        // 全局加载指示器
+appStore.kpiData          // 跨页面共享的 KPI 数据
+
+// filtersStore — 筛选条件
 ```
 
 ---
 
-## 浅色系主题设计
+## 后端演进
 
-### 配色方案
-```css
-/* 主色 */
---color-primary: #2563eb;        /* 科技蓝 */
---color-primary-light: #3b82f6;
---color-primary-dark: #1d4ed8;
+### 架构升级
 
-/* 辅助色 */
---color-secondary: #7c3aed;      /* 紫 */
---color-accent: #f59e0b;         /* 琥珀 */
---color-success: #10b981;        /* 绿 */
---color-warning: #f97316;        /* 橙 */
---color-error: #ef4444;          /* 红 */
+| 维度 | V2 (旧架构) | V3 (新架构) |
+|------|------------|------------|
+| **框架** | FastAPI (基本用法) | FastAPI 3.0 + 结构化工程 |
+| **数据库** | 简单 sqlite3 连接 | `DatabaseManager` 线程安全单例 + 连接池 |
+| **配置** | 硬编码 | Pydantic Settings (`core/config.py`) |
+| **异常** | 无统一处理 | 异常层次结构 + 全局异常处理器 (`core/errors.py`) |
+| **响应** | 直接返回 dict | 统一响应封装 (`common/response.py`) |
+| **缓存** | 无 | 线程安全内存缓存 (`common/cache.py`) |
+| **路由** | 分散在多个文件 | `api/v1/` 统一入口，向后兼容旧路由 |
 
-/* 中性色 */
---color-bg-base: #f8fafc;        /* 页面背景 */
---color-bg-card: #ffffff;        /* 卡片背景 */
---color-bg-hover: #f1f5f9;       /* 悬停背景 */
---color-border: #e2e8f0;         /* 边框 */
+### 核心模块新增
 
-/* 文字 */
---color-text-primary: #1e293b;   /* 主文字 */
---color-text-secondary: #64748b; /* 次要文字 */
---color-text-muted: #94a3b8;     /* 辅助文字 */
-
-/* 图表色板 */
---chart-blue: #2563eb;
---chart-purple: #7c3aed;
---chart-orange: #f97316;
---chart-green: #10b981;
---chart-red: #ef4444;
---chart-cyan: #06b6d4;
---chart-pink: #ec4899;
+```
+backend/app/
+├── core/                # ← 新增：基础设施层
+│   ├── config.py        # Pydantic Settings 配置管理
+│   ├── database.py      # DatabaseManager 线程安全连接池
+│   ├── errors.py        # 统一异常体系 + 全局处理器
+│   └── dependencies.py  # 通用 FastAPI 依赖 (分页等)
+│
+├── common/              # ← 新增：通用工具层
+│   ├── response.py      # 统一 API 响应格式
+│   └── cache.py         # TTL 内存缓存
+│
+└── api/v1/              # ← 新增：统一路由入口
+    ├── analysis.py      # 合并 v1/v2/v3 分析接口
+    ├── data.py
+    ├── filters.py
+    └── mining.py        # 合并 v1/v2-adv/v3 挖掘接口
 ```
 
-### 视觉风格
-- **卡片**: 纯白背景 + 细边框 + 阴影
-- **图表**: 浅色网格线 + 彩色数据系列
-- **导航**: 侧边栏或顶部标签页
-- **图标**: Ant Design Icons 全套
+### 服务层扩展
+
+| 服务 | V2 | V3 |
+|------|-----|-----|
+| `data_processor.py` | ✅ CSV清洗入库 | ✅ 保留 |
+| `data_mining.py` | ✅ K-Means/回归/推荐 | ✅ 保留 + 优化 |
+| `analytics_engine.py` | ❌ | ✅ **新增** v3 深度分析引擎 |
+| `salary_predictor_v2.py` | ❌ | ✅ **新增** XGBoost/RandomForest 模型 |
+| `feature_encoder.py` | ❌ | ✅ **新增** 统一特征工程 |
+| `map_data.py` | ❌ | ✅ **新增** 城市热力图 |
+| `skill_network.py` | ❌ | ✅ **新增** 技能共现网络 |
+| `bert_matcher.py` | ❌ | ✅ **新增** BERT 语义匹配 |
+| `trend_forecaster.py` | ❌ | ✅ **新增** Prophet 趋势预测 |
+
+### API 版本演进
+
+```
+V1: /api/v1/analysis/*, /api/v1/mining/*          — 基础分析 + 数据挖掘
+V2: /api/v2/*, /api/v2-adv/*                      — 扩展概览 + XGBoost + 地图
+V3: /api/v3/analytics/*, /api/v3/*                — 深度分析 + BERT + Prophet
+```
+
+V3 后端保持向后兼容：旧版路由文件 (`routers/v1_*.py`, `v2_*.py`, `v3_*.py`) 仍然保留，但新统一入口通过 `api/v1/` 的 `analysis.py` 和 `mining.py` 集中管理。
 
 ---
 
-## 技术实现
+## 关键设计决策
 
-### 新增依赖
-```bash
-# 前端
-npm install react-router-dom
-npm install echarts-wordcloud
-npm install @ant-design/icons
+### 1. 为什么选择 Vue 3 替代 React？
 
-# 后端
-pip install scikit-learn
-pip install numpy scipy
-```
+- **Composition API** 与 React Hooks 理念相通，但逻辑复用更自然 (Composables vs 自定义 Hooks + 闭包陷阱)
+- **单文件组件 (SFC)** 模板 + 脚本 + 样式天然内聚，更适合玻璃拟态这种重视觉设计的组件开发
+- **Pinia** 比 Redux/Zustand 在 Vue 生态中更轻量、类型更友好
+- **Vue Router 4** 的导航守卫与 Pinia 配合更紧密
 
-### 目录结构调整
-```
-frontend/src/
-├── components/
-│   ├── Layout/           # 布局组件
-│   │   ├── Sidebar.tsx   # 侧边导航
-│   │   ├── Header.tsx    # 顶部栏
-│   │   └── Layout.tsx    # 整体布局
-│   ├── common/           # 通用组件
-│   │   ├── StatCard.tsx
-│   │   ├── ChartCard.tsx
-│   │   └── PageHeader.tsx
-│   ├── city/             # 城市分析组件
-│   ├── experience/       # 经验分析组件
-│   ├── tech/             # 技术栈组件
-│   └── mining/           # 数据挖掘组件
-├── pages/
-│   ├── Overview.tsx
-│   ├── CityAnalysis.tsx
-│   ├── ExperienceAnalysis.tsx
-│   ├── TechStack.tsx
-│   └── DataMining.tsx
-├── hooks/                # 自定义Hooks
-├── utils/                # 工具函数
-├── theme.ts              # 主题配置
-└── App.tsx               # 路由配置
-```
+### 2. 为什么自研设计系统替代 Ant Design？
+
+- 玻璃拟态设计无法通过 Ant Design 的主题配置完全实现
+- 自定义组件库体积更小，无未使用组件的打包开销
+- 完全掌控动画曲线、层级系统和响应式行为
+
+### 3. 为什么采用 Feature-Based 目录？
+
+- 6 个页面功能相对独立，Feature 内聚减少跨目录引用
+- 每个 Feature 可独立演进，未来易于拆分为微前端
+- `shared/` 层明确隔离真正通用的代码，避免隐式依赖
+
+### 4. 后端为什么增加 core/common 分层？
+
+- 解决 V2 时代配置硬编码、异常处理不一致、响应格式混乱的问题
+- `core/` 是框架级基础设施，不依赖业务代码
+- `common/` 是业务级通用工具，可被 services 和 routers 共享
+- 为后续可能的微服务拆分奠定边界
 
 ---
 
-## API 扩展清单
+## 技术债务与未来规划
 
-### 分析接口 (已有基础上扩展)
-1. `GET /api/v1/analysis/city-map` - 地图数据
-2. `GET /api/v1/analysis/city-compare` - 城市对比
-3. `GET /api/v1/analysis/edu-salary` - 学历薪资
-4. `GET /api/v1/analysis/exp-distribution` - 经验分布
-5. `GET /api/v1/analysis/tech-timeline` - 技术趋势时间线
-6. `GET /api/v1/analysis/tech-correlation` - 技能关联
-7. `GET /api/v1/analysis/tech-salary-matrix` - 薪资矩阵
+### 已解决的技术债务
 
-### 数据挖掘接口 (新增)
-1. `POST /api/v1/mining/cluster` - K-Means聚类
-2. `POST /api/v1/mining/predict` - 薪资预测
-3. `POST /api/v1/mining/recommend` - 职位推荐
-4. `GET /api/v1/mining/anomalies` - 异常检测
-5. `GET /api/v1/mining/insights` - 数据洞察
+- [x] React → Vue 3 框架迁移
+- [x] 状态管理从分散 Hooks 集中到 Pinia
+- [x] 后端异常处理统一化
+- [x] API 响应格式统一化
+- [x] 数据库连接线程安全问题
+- [x] 前端主题系统重构 (CSS 变量驱动)
 
----
+### 未来可能的演进方向
 
-## 开发阶段
-
-### Phase 1: 基础重构 (Day 1)
-- [ ] 安装react-router-dom，配置路由
-- [ ] 创建Layout布局组件 (Sidebar + Header)
-- [ ] 重构主题配置为浅色系
-- [ ] 创建5个页面骨架
-
-### Phase 2: 首页 (Day 1)
-- [ ] 统计卡片组件
-- [ ] 热门职位列表
-- [ ] 快捷导航
-
-### Phase 3: 城市分析 (Day 2)
-- [ ] 中国地图组件
-- [ ] 城市对比工具
-- [ ] 城市排名表格
-- [ ] 后端API开发
-
-### Phase 4: 经验分析 (Day 2)
-- [ ] 薪资增长曲线
-- [ ] 学历对比图
-- [ ] 经验分布图
-- [ ] 后端API开发
-
-### Phase 5: 技术栈 (Day 3)
-- [ ] 词云组件
-- [ ] 技术趋势图
-- [ ] 技能网络图
-- [ ] 薪资矩阵热力图
-- [ ] 后端API开发
-
-### Phase 6: 数据挖掘 (Day 4-5)
-- [ ] K-Means聚类算法
-- [ ] 薪资预测模型
-- [ ] 职位推荐算法
-- [ ] 异常检测
-- [ ] 数据洞察生成
-- [ ] 所有后端API
-- [ ] 前端交互界面
-
-### Phase 7: 整合测试 (Day 6)
-- [ ] 页面跳转测试
-- [ ] 数据流测试
-- [ ] 响应式适配
-- [ ] 性能优化
-
----
-
-## 关键算法说明
-
-### 1. K-Means聚类
-```python
-from sklearn.cluster import KMeans
-
-# 特征: [薪资, 经验数值, 技术栈编码]
-features = extract_job_features(jobs)
-kmeans = KMeans(n_clusters=5, random_state=42)
-clusters = kmeans.fit_predict(features)
-```
-
-### 2. 薪资预测 (线性回归)
-```python
-from sklearn.linear_model import LinearRegression
-
-# 特征工程
-X = [[经验年数, 技术栈数量, 城市等级, 学历等级]]
-y = [薪资]
-
-model = LinearRegression()
-model.fit(X_train, y_train)
-prediction = model.predict(X_new)
-```
-
-### 3. 职位推荐 (余弦相似度)
-```python
-from sklearn.metrics.pairwise import cosine_similarity
-
-# TF-IDF向量化职位描述
-tfidf = TfidfVectorizer()
-job_vectors = tfidf.fit_transform(job_descriptions)
-
-# 计算相似度
-similarities = cosine_similarity(query_vector, job_vectors)
-top_indices = similarities.argsort()[-5:][::-1]
-```
-
-### 4. 异常检测 (箱线图法)
-```python
-Q1 = df['salary'].quantile(0.25)
-Q3 = df['salary'].quantile(0.75)
-IQR = Q3 - Q1
-
-# 异常值: 超出 1.5*IQR
-outliers = df[(df['salary'] < Q1 - 1.5*IQR) | (df['salary'] > Q3 + 1.5*IQR)]
-```
+- **前端**: 考虑引入 Nuxt 3 实现 SSR，改善首屏加载和 SEO
+- **后端**: SQLite → PostgreSQL，支持更高并发
+- **AI 模型**: 当前 BERT 为可选降级到 TF-IDF，未来可接入本地 embedding 模型
+- **部署**: Docker Compose / K8s 编排
+- **测试**: 补充 E2E 测试 (Playwright) 和 API 集成测试
 
 ---
 
 ## 文档清单
 
-- [x] architecture-v2.md (本文件)
-- [ ] api-v2.md - API详细设计
-- [ ] theme.md - 主题配置说明
-- [ ] components.md - 组件说明
-- [ ] algorithm.md - 算法实现细节
+- [x] `architecture.md` — 整体架构
+- [x] `frontend.md` — 前端架构
+- [x] `architecture-v2.md` — 架构演进 (本文档)
+- [ ] `api.md` — API 详细设计 (待更新)
+- [ ] `database.md` — 数据库设计 (待更新)

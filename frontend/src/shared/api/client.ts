@@ -8,7 +8,7 @@ export interface ApiError {
   code?: string
 }
 
-class ApiClient {
+export class ApiClient {
   private client: AxiosInstance
 
   constructor(config?: AxiosRequestConfig) {
