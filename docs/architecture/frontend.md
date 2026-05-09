@@ -1,252 +1,248 @@
-# 前端设计文档
+# 前端架构设计文档
 
 ## 技术栈
-- **框架**: React 18 + TypeScript
-- **UI库**: Ant Design 5.x
-- **图表**: ECharts 5.x (通过 `echarts-for-react`)
-- **HTTP**: Axios
-- **构建**: Vite
-- **主题**: CSS变量 + Ant Design 主题配置
+
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| **Vue** | 3.4+ | 渐进式前端框架 |
+| **TypeScript** | 5.9+ | 类型安全 |
+| **Vite** | 5.x | 构建工具与开发服务器 |
+| **Tailwind CSS** | 3.4+ | 原子化CSS框架 |
+| **Pinia** | 2.1+ | 状态管理 |
+| **Vue Router** | 4.x | 客户端路由 |
+| **ECharts** | 5.5+ | 图表库 (via `vue-echarts`) |
+| **Axios** | 1.7+ | HTTP 客户端 |
+| **lucide-vue-next** | 0.46+ | 图标库 |
+
+---
+
+## 设计系统
+
+### 玻璃拟态 UI (Glassmorphism)
+
+全局采用玻璃拟态设计语言，核心视觉特征：
+
+- **毛玻璃背景**: `backdrop-filter: blur(16~32px) saturate(1.6~1.9)`
+- **半透明层级**: 5 种玻璃厚度变量 — `glass` / `glass-thick` / `glass-gaussian` / `glass-float` / `glass-strong`
+- **微边框高光**: `inset 0 1px 0 rgba(255,255,255,0.9)` 营造玻璃边缘光泽
+- **悬浮动效**: hover 时 `translateY(-3px)` + 阴影扩散，使用 `cubic-bezier(0.34, 1.56, 0.64, 1)` 弹性曲线
+- **闪烁星空背景**: CSS 径向渐变动画营造科技感氛围
+
+### 8 套主题色
+
+每页面独立主题，通过路由 `meta.theme` 自动切换：
+
+| 主题 | 主色 | 应用页面 |
+|------|------|----------|
+| **Indigo** | `#4F46E5` | 概览 (Overview) |
+| **Teal** | `#0D9488` | 分析 (Analytics) |
+| **Amber** | `#D97706` | 挖掘 (Mining) |
+| **Violet** | `#7C3AED` | 探索 (Explore) |
+| **Rose** | `#BE185D` | 洞察 (Insights) |
+| **Cyan** | `#0891B2` | 对比 (Compare) |
+| **Copper** | `#B45309` | (预留) |
+| **Sage** | `#059669` | (预留) |
+
+每个主题定义统一的设计令牌：`--t-primary` / `--t-light` / `--t-muted` / `--t-medium` / `--t-dark` / `--t-soft` / `--t-primary-rgb`。
+
+### 深浅色模式
+
+- **浅色模式**: 背景 `#E8ECF2`，卡片纯白玻璃，文字 `#0F172A`
+- **深色模式**: 背景 `#0B1121`，卡片深色玻璃，文字 `#F1F5F9`
+- 切换方式: `themeStore.toggleColorMode()`，持久化到 `localStorage`，同时监听 `prefers-color-scheme`
+- CSS 切换: `[data-color-mode="dark"]` 覆盖所有玻璃和文字变量
 
 ---
 
 ## 页面布局
 
 ### 整体结构
+
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Header (Logo + 标题 + 主题切换按钮)                      │
-├────────────┬────────────────────────────────────────────┤
-│            │                                            │
-│  Filter    │                                            │
-│  Panel     │           Main Dashboard                   │
-│  (左侧)     │           (右侧主要内容区)                  │
-│            │                                            │
-│  - 城市筛选  │  ┌──────────────────────────────────┐     │
-│  - 经验筛选  │  │  Overview Cards                  │     │
-│  - 学历筛选  │  │  (统计概览卡片)                   │     │
-│  - 薪资范围  │  └──────────────────────────────────┘     │
-│            │                                            │
-│            │  ┌──────────────────┬──────────────────┐   │
-│            │  │  City Salary     │  Exp Salary      │   │
-│            │  │  Chart           │  Chart           │   │
-│            │  │  (城市薪资排名)   │  (经验薪资曲线)   │   │
-│            │  └──────────────────┴──────────────────┘   │
-│            │                                            │
-│            │  ┌──────────────────────────────────┐     │
-│            │  │  Tech Trends Chart               │     │
-│            │  │  (技术栈需求排行)                 │     │
-│            │  └──────────────────────────────────┘     │
-│            │                                            │
-│            │  ┌──────────────────────────────────┐     │
-│            │  │  Salary Distribution Chart       │     │
-│            │  │  (薪资分布直方图)                 │     │
-│            │  └──────────────────────────────────┘     │
-│            │                                            │
-│            │  ┌──────────────────────────────────┐     │
-│            │  │  Job List Table                  │     │
-│            │  │  (职位列表)                       │     │
-│            │  └──────────────────────────────────┘     │
-│            │                                            │
-└────────────┴────────────────────────────────────────────┘
+│  Header (玻璃胶囊 · 居中 · 动态标题 + 主题切换)            │  ← fixed top-5
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │                                                  │   │
+│  │              Main Content Area                   │   │
+│  │              (RouterView + PageTransition)       │   │
+│  │                                                  │   │
+│  │    ┌────────────┐  ┌────────────┐               │   │
+│  │    │  ChartCard │  │  ChartCard │               │   │
+│  │    └────────────┘  └────────────┘               │   │
+│  │                                                  │   │
+│  └──────────────────────────────────────────────────┘   │
+│                                                         │
+├─────────────────────────────────────────────────────────┤
+│  DockNav (底部玻璃Dock · 6个导航项 · 动态主题色指示条)     │  ← fixed bottom-6
+└─────────────────────────────────────────────────────────┘
 ```
 
-### 响应式断点
-- **桌面** (>1200px): 左侧筛选面板固定宽度 280px，右侧自适应
-- **平板** (768px-1200px): 筛选面板可折叠，图表并排改上下堆叠
-- **手机** (<768px): 筛选面板变为抽屉式，图表全宽堆叠
+### 布局组件
+
+| 组件 | 路径 | 说明 |
+|------|------|------|
+| **Header** | `layouts/Header.vue` | 顶部玻璃胶囊，显示当前页面标题/副标题，含 Sun/Moon 深浅切换按钮 |
+| **DockNav** | `layouts/DockNav.vue` | 底部居中 Dock 导航，6 个页面入口，悬停显示主题色指示条 |
 
 ---
 
-## 主题设计
+## 目录结构 (Feature-Based)
 
-### 主题切换机制
-使用 CSS 变量 + Ant Design ConfigProvider 实现自动跟随系统：
-
-```typescript
-// 检测系统主题
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 ```
-
-### 配色方案
-
-#### 深色主题
-- **背景**: `#141414` (Ant Design dark bg)
-- **卡片背景**: `#1f1f1f`
-- **主色**: `#1677ff` (Ant Design 蓝)
-- **成功**: `#52c41a`
-- **警告**: `#faad14`
-- **错误**: `#f5222d`
-- **文字主色**: `rgba(255,255,255,0.85)`
-- **文字次色**: `rgba(255,255,255,0.45)`
-- **边框**: `#434343`
-
-#### 浅色主题
-- **背景**: `#f0f2f5`
-- **卡片背景**: `#ffffff`
-- **主色**: `#1677ff`
-- **文字主色**: `rgba(0,0,0,0.88)`
-- **文字次色**: `rgba(0,0,0,0.45)`
-- **边框**: `#d9d9d9`
-
-### 图表配色
-使用 ECharts 渐变色方案：
-- 柱状图: 蓝色渐变 `#1677ff` → `#69b1ff`
-- 折线图: 青色 `#13c2c2`
-- 饼图/玫瑰图: 多色序列
+frontend/
+├── src/
+│   ├── app/                     # 应用层 (入口、路由、全局Provider)
+│   │   ├── App.vue              # 根组件 (starfield背景 + Header + RouterView + DockNav)
+│   │   ├── main.ts              # 应用启动 (createApp → Pinia → Router → ECharts注册)
+│   │   ├── router/
+│   │   │   └── index.ts         # Vue Router 配置 (hash模式 + 路由守卫自动切换主题)
+│   │   └── providers/
+│   │       └── EchartsProvider.ts  # 全局 ECharts 注册与主题适配
+│   │
+│   ├── features/                # 功能模块 (按页面划分)
+│   │   ├── overview/            # 概览页
+│   │   │   ├── pages/OverviewPage.vue
+│   │   │   ├── composables/useOverview.ts
+│   │   │   ├── api.ts
+│   │   │   └── types.ts
+│   │   ├── analytics/           # 分析页
+│   │   │   └── pages/AnalyticsPage.vue
+│   │   ├── mining/              # 数据挖掘页
+│   │   │   └── pages/MiningPage.vue
+│   │   ├── explore/             # 探索页
+│   │   │   └── pages/ExplorePage.vue
+│   │   ├── insights/            # 洞察页
+│   │   │   └── pages/InsightsPage.vue
+│   │   └── compare/             # 对比页
+│   │       └── pages/ComparePage.vue
+│   │
+│   ├── layouts/                 # 布局组件
+│   │   ├── Header.vue
+│   │   └── DockNav.vue
+│   │
+│   ├── shared/                  # 共享层 (跨Feature复用)
+│   │   ├── api/                 # API客户端
+│   │   │   ├── client.ts        # Axios封装 (apiClient / apiV1 / apiV2 / apiV2Adv / apiV3)
+│   │   │   └── index.ts
+│   │   ├── ui/                  # 设计系统组件
+│   │   │   ├── glass/
+│   │   │   │   ├── GlassCard.vue    # 玻璃卡片 (variant: default/strong/thick/float/kpi)
+│   │   │   │   └── GlassButton.vue  # 玻璃按钮 (variant: primary/secondary/ghost)
+│   │   │   ├── chart/
+│   │   │   │   └── ChartCard.vue    # 图表容器卡片
+│   │   │   └── tab/
+│   │   │       └── TabBar.vue
+│   │   ├── composables/         # 共享组合式函数
+│   │   │   ├── useAutoScale.ts
+│   │   │   └── useEchartsTheme.ts
+│   │   ├── types/
+│   │   │   └── index.ts
+│   │   └── utils/
+│   │
+│   ├── stores/                  # Pinia 状态管理
+│   │   ├── theme.ts             # 主题Store (currentTheme / colorMode / toggleColorMode)
+│   │   ├── app.ts               # 应用Store (isLoading / kpiData)
+│   │   └── filters.ts           # 筛选器Store
+│   │
+│   ├── styles/                  # 全局样式
+│   │   ├── theme.css            # CSS变量主题定义 (8主题 + 深色模式)
+│   │   ├── global.scss          # Tailwind指令 + 玻璃组件类 + 动画 + 滚动条
+│   │   └── card-theme.css       # 卡片主题渐变
+│   │
+│   └── assets/                  # 静态资源
+│
+├── index.html
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+├── tailwind.config.js
+└── postcss.config.js
+```
 
 ---
 
-## 组件设计
+## 组件体系 (shared/ui)
 
-### 1. Layout 布局组件
-```typescript
-interface LayoutProps {
-  children: React.ReactNode;
-}
+### GlassCard
 
-// 包含 Header + Sider + Content 结构
-// 处理主题切换和响应式折叠
+```vue
+<GlassCard variant="thick" :hover-effect="true">
+  <!-- 内容 -->
+</GlassCard>
 ```
 
-### 2. FilterPanel 筛选面板
-```typescript
-interface FilterState {
-  cities: string[];
-  expLevels: string[];
-  eduLevels: string[];
-  salaryRange: [number, number];
-  keyword: string;
-}
+- `variant`: `default` | `strong` | `thick` | `float` | `kpi`
+- `hoverEffect`: 悬浮时上移 + 阴影扩散
 
-// 多选下拉框 + 滑块 + 搜索框
-// 点击"应用筛选"触发数据刷新
-// 点击"重置"清空所有条件
+### GlassButton
+
+```vue
+<GlassButton variant="primary" size="md">提交</GlassButton>
 ```
 
-### 3. OverviewCards 统计概览
-展示4个关键指标卡片：
-- 总职位数 (Total Jobs)
-- 平均薪资 (Avg Salary)
-- 覆盖城市数 (Cities)
-- 最高薪资岗位 (Top Salary)
+- `variant`: `primary` (高斯模糊白字) | `secondary` | `ghost`
+- `size`: `sm` | `md` | `lg`
 
-```typescript
-interface OverviewData {
-  totalJobs: number;
-  avgSalary: number;
-  totalCities: number;
-  maxSalary: number;
-}
-```
+### ChartCard
 
-### 4. CitySalaryChart 城市薪资图表
-- **图表类型**: 横向柱状图 (Bar Chart Horizontal)
-- **维度**: X轴=平均薪资，Y轴=城市名
-- **交互**: 点击城市可筛选该城市数据
-- **数据**: Top 15 城市
-
-### 5. ExpSalaryChart 经验薪资图表
-- **图表类型**: 折线图 + 柱状图混合
-- **维度**: X轴=经验年限，Y轴左=平均薪资（折线），Y轴右=职位数量（柱状）
-- **展示**: 薪资随经验增长的趋势
-
-### 6. TechTrendsChart 技术趋势图表
-- **图表类型**: 双Y轴柱状图
-- **维度**: X轴=技术关键词，左Y轴=需求量（蓝色柱），右Y轴=平均薪资（绿色柱）
-- **交互**: 可切换按需求量排序或按薪资排序
-
-### 7. SalaryDistributionChart 薪资分布
-- **图表类型**: 柱状图
-- **维度**: X轴=薪资区间，Y轴=职位数量
-- **功能**: 显示各薪资段的分布情况
-
-### 8. JobListTable 职位列表
-- **组件**: Ant Design Table
-- **列**: 公司名、职位名、城市、经验、学历、薪资、日期
-- **功能**: 分页、排序、点击展开详情
+封装 ECharts 实例的玻璃容器，自动响应主题变化和尺寸变化。
 
 ---
 
 ## 状态管理
 
-使用 React Hooks 管理状态：
+### themeStore (`stores/theme.ts`)
 
 ```typescript
-// 全局状态
-const [theme, setTheme] = useState<'light' | 'dark'>('light');
-const [filters, setFilters] = useState<FilterState>({
-  cities: [],
-  expLevels: [],
-  eduLevels: [],
-  salaryRange: [0, 100000],
-  keyword: ''
-});
+const themeStore = useThemeStore()
+// state
+ themeStore.currentTheme   // 'indigo' | 'teal' | 'amber' | ...
+ themeStore.colorMode      // 'light' | 'dark'
+// actions
+ themeStore.setTheme('teal')      // 设置主题色
+ themeStore.toggleColorMode()     // 切换深浅色模式
+```
 
-// 数据状态
-const [overview, setOverview] = useState<OverviewData | null>(null);
-const [cityData, setCityData] = useState<CitySalaryData[]>([]);
-const [expData, setExpData] = useState<ExpSalaryData[]>([]);
-const [techData, setTechData] = useState<TechTrendData[]>([]);
-const [jobList, setJobList] = useState<Job[]>([]);
-const [loading, setLoading] = useState(false);
+路由守卫自动根据 `route.meta.theme` 调用 `setTheme()`。
+
+### appStore (`stores/app.ts`)
+
+```typescript
+const appStore = useAppStore()
+// state
+ appStore.isLoading        // 全局加载状态
+ appStore.kpiData          // { totalJobs, avgSalary, cityCount }
+// actions
+ appStore.setLoading(true)
+ appStore.setKpi({ totalJobs: 1000 })
 ```
 
 ---
 
-## API 封装
+## API 层
+
+### 统一 Axios 客户端 (`shared/api/client.ts`)
 
 ```typescript
-// services/api.ts
-import axios from 'axios';
+import { apiClient, apiV1, apiV2, apiV2Adv, apiV3 } from '@/shared/api/client'
 
-const api = axios.create({
-  baseURL: '/api/v1',
-  timeout: 10000
-});
+// 通用客户端 (baseURL = '')
+apiClient.get<T>('/api/v1/analysis/overview')
 
-export const getOverview = () => api.get('/analysis/overview');
-export const getCitySalary = (params?: { limit?: number }) => 
-  api.get('/analysis/city-salary', { params });
-export const getExpSalary = () => api.get('/analysis/exp-salary');
-export const getTechTrends = (params?: { category?: string; limit?: number }) => 
-  api.get('/analysis/tech-trends', { params });
-export const getJobs = (params: JobListParams) => 
-  api.get('/data/jobs', { params });
-export const getFilters = () => api.get('/data/filters');
+// 版本化客户端
+apiV1.get('/analysis/overview')        // baseURL = /api/v1
+apiV2.get('/overview')                  // baseURL = /api/v2
+apiV2Adv.post('/predict/salary-v2', data)  // baseURL = /api/v2-adv
+apiV3.get('/analytics/cities')          // baseURL = /api/v3
 ```
 
----
-
-## 目录结构
-
-```
-frontend/
-├── src/
-│   ├── components/
-│   │   ├── Layout.tsx           # 主布局
-│   │   ├── FilterPanel.tsx      # 筛选面板
-│   │   ├── OverviewCards.tsx    # 统计卡片
-│   │   ├── CitySalaryChart.tsx  # 城市薪资图
-│   │   ├── ExpSalaryChart.tsx   # 经验薪资图
-│   │   ├── TechTrendsChart.tsx  # 技术趋势图
-│   │   ├── SalaryDistributionChart.tsx
-│   │   └── JobListTable.tsx     # 职位列表
-│   ├── pages/
-│   │   └── Dashboard.tsx        # 主页面
-│   ├── services/
-│   │   └── api.ts               # API封装
-│   ├── types/
-│   │   └── index.ts             # TypeScript类型定义
-│   ├── theme/
-│   │   └── index.ts             # 主题配置
-│   ├── App.tsx
-│   └── main.tsx
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
+特性：
+- 统一错误处理：网络错误 / 服务端错误 / 超时 均转换为 `ApiError` 对象
+- 请求/响应拦截器（预留认证 Token 注入位）
+- `createCancelToken()` 支持请求取消 (AbortController)
+- 超时: 30s
 
 ---
 
@@ -255,19 +251,30 @@ frontend/
 ```json
 {
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "antd": "^5.12.0",
-    "echarts": "^5.4.3",
-    "echarts-for-react": "^3.0.2",
-    "axios": "^1.6.2"
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.0",
+    "axios": "^1.7.0",
+    "echarts": "^5.5.0",
+    "vue-echarts": "^6.7.0",
+    "lucide-vue-next": "^0.460.0"
   },
   "devDependencies": {
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
-    "typescript": "^5.2.2",
-    "vite": "^5.0.8"
+    "typescript": "~5.9.0",
+    "vite": "^5.0.0",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "vue-tsc": "^2.0.0",
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0",
+    "sass": "^1.77.0",
+    "vitest": "^4.1.5",
+    "@vue/test-utils": "^2.4.10",
+    "jsdom": "^29.1.1",
+    "eslint": "^10.3.0",
+    "eslint-plugin-vue": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.3"
   }
 }
 ```

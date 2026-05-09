@@ -3,17 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
-from app.routers import (
-    v1_analysis, v1_data, v1_mining,
-    v2_core, v2_advanced,
-    v3_advanced, v3_analytics,
-)
+from app.core import setup_exception_handlers
+from app.api.v1 import analysis, data, filters, mining
 
 app = FastAPI(
     title="IT岗位招聘数据分析平台",
     description="基于FastAPI的数据可视化后端服务",
     version="3.0.0"
 )
+
+# 注册统一异常处理
+setup_exception_handlers(app)
 
 # CORS配置
 # 注意：allow_origins=["*"] 与 allow_credentials=True 互斥，浏览器会拒绝
@@ -26,14 +26,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 注册路由
-app.include_router(v1_analysis.router, prefix="/api/v1/analysis", tags=["分析"])
-app.include_router(v1_data.router, prefix="/api/v1/data", tags=["数据"])
-app.include_router(v1_mining.router, tags=["数据挖掘"])
-app.include_router(v2_core.router, tags=["v2.0核心API"])
-app.include_router(v2_advanced.router, tags=["v2.0高级功能"])
-app.include_router(v3_advanced.router, tags=["v3.0智能功能"])
-app.include_router(v3_analytics.router, tags=["v3.0数据分析"])
+# 注册统一API路由
+app.include_router(analysis.router)
+app.include_router(data.router)
+app.include_router(filters.router)
+app.include_router(mining.router)
 
 # 静态文件服务 - 生产环境
 frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
