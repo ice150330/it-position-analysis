@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted } from 'vue'
+import VChart from 'vue-echarts'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import GlassButton from '@/shared/ui/glass/GlassButton.vue'
+import PageHeader from '@/shared/ui/page/PageHeader.vue'
+import KpiCard from '@/shared/ui/page/KpiCard.vue'
 import { useEchartsTheme } from '@/shared/composables/useEchartsTheme'
 import {
   DollarSign, Info, AlertTriangle, Search,
+  BrainCircuit, Target, CheckCircle2,
 } from 'lucide-vue-next'
 import type { MiningPredictResult, MiningFormValues, ClusterData, AnomalyData, JobRecommendation } from '@/shared/types'
 import { miningPredict, getClusterData, getAnomalies, recommendJobs } from '@/shared/api'
@@ -82,36 +86,126 @@ async function handlePredict() {
   }
 }
 
+const clusterSymbols = ['circle', 'diamond', 'triangle', 'square']
+
 // 聚类散点图配置
 const clusterScatterOption = computed(() => {
   if (!clusterData.value) return {}
+  const clusters = clusterData.value.clusters
+  const scatterData = clusterData.value.scatter_data
+
+  // Group data by cluster for per-cluster styling
+  const series = clusters.map((cluster, idx) => {
+    const symbol = clusterSymbols[idx % clusterSymbols.length]
+    const color = theme.value.color[idx % 7]
+    const data = scatterData
+      .filter(d => d.cluster === cluster.cluster_id)
+      .map(d => [d.cluster, d.salary, d.job_name, d.city])
+
+    return {
+      name: `聚类${cluster.cluster_id}`,
+      type: 'scatter' as const,
+      data,
+      symbol,
+      symbolSize: 12,
+      itemStyle: {
+        color,
+        opacity: 0.85,
+        shadowBlur: theme.value.isDark ? 8 : 0,
+        shadowColor: color,
+      },
+    }
+  })
+
+  // Add cluster center markers
+  const centerSeries = clusters.map((cluster, idx) => ({
+    name: `中心${cluster.cluster_id}`,
+    type: 'scatter' as const,
+    data: [[idx, cluster.avg_salary, '聚类中心', '']],
+    symbol: 'circle',
+    symbolSize: 28,
+    itemStyle: {
+      color: 'transparent',
+      borderColor: theme.value.color[idx % 7],
+      borderWidth: 2,
+      opacity: 0.9,
+    },
+    z: 10,
+    silent: true,
+  }))
+
   return {
     backgroundColor: 'transparent',
     grid: { left: 60, right: 30, top: 30, bottom: 40 },
+    legend: {
+      data: clusters.map(c => `聚类${c.cluster_id}`),
+      textStyle: { color: theme.value.legend.textStyle.color },
+      top: 0,
+    },
     xAxis: {
-      type: 'category',
-      data: clusterData.value.clusters.map(c => `聚类${c.cluster_id}`),
+      type: 'category' as const,
+      data: clusters.map(c => `聚类${c.cluster_id}`),
       axisLabel: { color: theme.value.xAxis.axisLabel.color },
+      splitLine: { show: true, lineStyle: { color: theme.value.grid.borderColor, type: 'dashed' as const } },
     },
     yAxis: {
-      type: 'value',
+      type: 'value' as const,
       axisLabel: {
         color: theme.value.yAxis.axisLabel.color,
         formatter: (v: number) => `¥${(v/1000).toFixed(0)}k`,
       },
+      splitLine: { lineStyle: { color: theme.value.grid.borderColor } },
     },
-    series: [{
-      type: 'scatter',
-      data: clusterData.value.scatter_data.map(d => [d.cluster, d.salary, d.job_name, d.city]),
-      symbolSize: 10,
-      itemStyle: {
-        color: (params: any) => theme.value.color[params.data[0] % 7],
-      },
-    }],
+    series: [...series, ...centerSeries],
     tooltip: {
       trigger: 'item',
-      formatter: (params: any) => `${params.data[2]}<br/>城市: ${params.data[3]}<br/>薪资: ¥${params.data[1]}k`,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
+      formatter: (params: any) => {
+        if (params.seriesName?.startsWith('中心')) return ''
+        return `${params.data[2]}<br/>城市: ${params.data[3]}<br/>薪资: ¥${params.data[1]}k`
+      },
     },
+  }
+})
+
+// 聚类雷达图配置
+const clusterRadarOption = computed(() => {
+  if (!clusterData.value) return {}
+  const maxSalary = Math.max(...clusterData.value.clusters.map(c => c.avg_salary))
+  const maxCount = Math.max(...clusterData.value.clusters.map(c => c.count))
+  return {
+    backgroundColor: 'transparent',
+    legend: {
+      data: clusterData.value.clusters.map(c => `聚类${c.cluster_id}`),
+      textStyle: { color: theme.value.legend.textStyle.color },
+      bottom: 0,
+    },
+    radar: {
+      indicator: [
+        { name: '平均薪资', max: maxSalary * 1.2 },
+        { name: '职位数量', max: maxCount * 1.2 },
+        { name: '薪资范围', max: Math.max(...clusterData.value.clusters.map(c => c.salary_range.max - c.salary_range.min)) * 1.2 },
+        { name: '关键词丰富度', max: 20 },
+      ],
+      axisName: { color: theme.value.legend.textStyle.color },
+      radius: '65%',
+    },
+    series: [{
+      type: 'radar',
+      data: clusterData.value.clusters.map((c, idx) => ({
+        name: `聚类${c.cluster_id}`,
+        value: [
+          c.avg_salary,
+          c.count,
+          c.salary_range.max - c.salary_range.min,
+          c.top_keywords.length * 4,
+        ],
+        itemStyle: { color: theme.value.color[idx % 7] },
+        areaStyle: { color: theme.value.color[idx % 7], opacity: 0.15 },
+      })),
+    }],
   }
 })
 
@@ -158,6 +252,25 @@ async function handleRecommend() {
   }
 }
 
+// 异常统计
+const anomalyStats = computed(() => {
+  if (!anomalyData.value) return null
+  const total = anomalyData.value.high.length + anomalyData.value.low.length
+  const totalJobs = (clusterData.value?.scatter_data.length || 1000)
+  return {
+    total,
+    highCount: anomalyData.value.high.length,
+    lowCount: anomalyData.value.low.length,
+    ratio: ((total / totalJobs) * 100).toFixed(1),
+    avgHighSalary: anomalyData.value.high.length > 0
+      ? Math.round(anomalyData.value.high.reduce((s, j) => s + j.salary, 0) / anomalyData.value.high.length)
+      : 0,
+    avgLowSalary: anomalyData.value.low.length > 0
+      ? Math.round(anomalyData.value.low.reduce((s, j) => s + j.salary, 0) / anomalyData.value.low.length)
+      : 0,
+  }
+})
+
 // 页面加载时初始化数据
 onMounted(() => {
   loadClusterData()
@@ -167,18 +280,12 @@ onMounted(() => {
 
 <template>
   <div class="space-y-5">
-    <!-- 页面标题区 -->
-    <GlassCard class="p-4">
-      <div class="flex items-center gap-3">
-        <div class="p-2 rounded-xl bg-theme-light">
-          <Search class="w-5 h-5 text-theme-primary" />
-        </div>
-        <div>
-          <h1 class="text-lg font-bold text-theme-dark">智能挖掘</h1>
-          <p class="text-sm text-secondary-text">AI 薪资预测 · 聚类分析 · 异常检测 · 职位推荐</p>
-        </div>
-      </div>
-    </GlassCard>
+    <!-- Page Header -->
+    <PageHeader
+      title="智能挖掘"
+      subtitle="AI 薪资预测 · 聚类分析 · 异常检测 · 职位推荐"
+      :icon="BrainCircuit"
+    />
 
     <!-- 薪资预测模块（占1/2） + 职位聚类模块（占1/2） -->
     <div class="grid grid-cols-2 gap-5">
@@ -196,14 +303,14 @@ onMounted(() => {
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs text-secondary-text mb-1">工作经验</label>
-                  <select v-model="form.experience" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary"
+                  <select v-model="form.experience" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary dark:bg-slate-800/60"
                   >
                     <option v-for="opt in experienceOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-xs text-secondary-text mb-1">学历</label>
-                  <select v-model="form.education" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary"
+                  <select v-model="form.education" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary dark:bg-slate-800/60"
                   >
                     <option v-for="opt in educationOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                   </select>
@@ -217,7 +324,7 @@ onMounted(() => {
                     v-for="t in techOptions"
                     :key="t"
                     class="px-3 py-1.5 rounded-lg text-xs border cursor-pointer transition-colors"
-                    :class="form.tech?.includes(t) ? 'bg-theme-light border-theme-primary text-theme-primary' : 'bg-white/50 border-theme-muted text-secondary-text hover:border-theme-medium'"
+                    :class="form.tech?.includes(t) ? 'bg-theme-light border-theme-primary text-theme-primary' : 'bg-white/50 border-theme-muted text-secondary-text hover:border-theme-medium dark:bg-slate-800/50'"
                   >
                     <input
                       v-model="form.tech"
@@ -232,7 +339,7 @@ onMounted(() => {
 
               <div>
                 <label class="block text-xs text-secondary-text mb-1">目标城市</label>
-                <select v-model="form.city" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary"
+                <select v-model="form.city" class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary dark:bg-slate-800/60"
                 >
                   <option v-for="c in cityOptions" :key="c" :value="c">{{ c }}</option>
                 </select>
@@ -258,7 +365,19 @@ onMounted(() => {
             <div class="text-sm text-secondary-text mt-2">
               期望薪资: ¥{{ (predictResult.predicted_salary.expected / 1000).toFixed(1) }}k
             </div>
-            <div class="text-xs text-tertiary-text mt-1">置信度: {{ predictResult.confidence }}%</div>
+            <!-- 置信度进度条 -->
+            <div class="w-full mt-4">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-secondary-text">置信度</span>
+                <span class="font-semibold text-theme-primary">{{ predictResult.confidence }}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-theme-muted/30 overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-theme-primary to-theme-medium transition-all duration-1000 ease-out"
+                  :style="{ width: `${predictResult.confidence}%` }"
+                />
+              </div>
+            </div>
           </GlassCard>
           <GlassCard v-else class="p-6 flex items-center justify-center text-tertiary-text text-sm">
             填写左侧表单并点击预测
@@ -281,20 +400,21 @@ onMounted(() => {
         <template v-else-if="clusterData">
           <!-- KPI行 -->
           <div class="grid grid-cols-3 gap-4 mb-4">
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">聚类数量</div>
-              <div class="text-2xl font-bold text-theme-primary">{{ clusterData.n_clusters }}</div>
-            </GlassCard>
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">数据点数</div>
-              <div class="text-2xl font-bold text-theme-primary">{{ clusterData.scatter_data.length }}</div>
-            </GlassCard>
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">总职位数</div>
-              <div class="text-2xl font-bold text-theme-primary">
-                {{ clusterData.clusters.reduce((s, c) => s + c.count, 0) }}
-              </div>
-            </GlassCard>
+            <KpiCard
+              label="聚类数量"
+              :value="clusterData.n_clusters"
+              :icon="Target"
+            />
+            <KpiCard
+              label="数据点数"
+              :value="clusterData.scatter_data.length"
+              :icon="BarChart3"
+            />
+            <KpiCard
+              label="总职位数"
+              :value="clusterData.clusters.reduce((s, c) => s + c.count, 0)"
+              :icon="CheckCircle2"
+            />
           </div>
           <div class="grid grid-cols-3 gap-4">
             <GlassCard class="p-4" variant="strong">
@@ -307,7 +427,7 @@ onMounted(() => {
                 <div
                   v-for="cluster in clusterData.clusters"
                   :key="cluster.cluster_id"
-                  class="p-3 rounded-xl bg-white/50 border border-theme-muted"
+                  class="p-3 rounded-xl bg-white/50 border border-theme-muted dark:bg-slate-800/40"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <span class="font-semibold text-theme-dark">聚类 {{ cluster.cluster_id }}</span>
@@ -330,6 +450,11 @@ onMounted(() => {
               </div>
             </GlassCard>
           </div>
+          <!-- 聚类雷达图 -->
+          <GlassCard class="p-4 mt-4">
+            <div class="text-sm font-semibold text-theme-dark mb-3">聚类特征雷达图</div>
+            <VChart :option="clusterRadarOption" style="height: 320px;" autoresize />
+          </GlassCard>
         </template>
       </GlassCard>
     </div>
@@ -347,6 +472,40 @@ onMounted(() => {
         {{ anomalyError }}
       </div>
       <template v-else-if="anomalyData">
+        <!-- 统计摘要卡片 -->
+        <div v-if="anomalyStats" class="grid grid-cols-5 gap-4 mb-4">
+          <KpiCard
+            label="异常总数"
+            :value="anomalyStats.total"
+            :icon="AlertTriangle"
+            :trend="Number(anomalyStats.ratio)"
+            trend-label="占比"
+          />
+          <KpiCard
+            label="高薪异常"
+            :value="anomalyStats.highCount"
+            :icon="TrendingUp"
+            accent="accent3"
+          />
+          <KpiCard
+            label="低薪异常"
+            :value="anomalyStats.lowCount"
+            :icon="TrendingDown"
+            accent="accent2"
+          />
+          <KpiCard
+            label="异常平均高薪"
+            :value="`¥${(anomalyStats.avgHighSalary / 1000).toFixed(1)}k`"
+            :icon="DollarSign"
+            accent="accent1"
+          />
+          <KpiCard
+            label="异常平均低薪"
+            :value="`¥${(anomalyStats.avgLowSalary / 1000).toFixed(1)}k`"
+            :icon="DollarSign"
+            accent="primary"
+          />
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <GlassCard class="p-4">
             <div class="flex items-center gap-2 mb-3">
@@ -358,7 +517,7 @@ onMounted(() => {
               <div
                 v-for="(job, idx) in anomalyData.high"
                 :key="idx"
-                class="p-3 rounded-xl bg-red-50/50 border border-red-200"
+                class="p-3 rounded-xl bg-red-50/50 border border-red-200 dark:bg-red-900/20 dark:border-red-800/40"
               >
                 <div class="font-medium text-theme-dark">{{ job.job_name }}</div>
                 <div class="text-sm text-secondary-text">{{ job.company_name }} · {{ job.area }}</div>
@@ -379,7 +538,7 @@ onMounted(() => {
               <div
                 v-for="(job, idx) in anomalyData.low"
                 :key="idx"
-                class="p-3 rounded-xl bg-blue-50/50 border border-blue-200"
+                class="p-3 rounded-xl bg-blue-50/50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-800/40"
               >
                 <div class="font-medium text-theme-dark">{{ job.job_name }}</div>
                 <div class="text-sm text-secondary-text">{{ job.company_name }} · {{ job.area }}</div>
@@ -406,7 +565,7 @@ onMounted(() => {
             v-model="recommendQuery"
             type="text"
             placeholder="输入职位名称或关键词，如: Python 工程师"
-            class="flex-1 px-4 py-2.5 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary dark:bg-slate-800/60"
             @keyup.enter="handleRecommend"
           />
           <GlassButton variant="primary" :disabled="recommendLoading" @click="handleRecommend">
@@ -437,12 +596,25 @@ onMounted(() => {
                 >{{ tech }}</span>
               </div>
             </div>
-            <div class="text-right">
+            <div class="text-right w-32">
               <div class="text-lg font-bold text-theme-primary">
                 ¥{{ (job.salary/1000).toFixed(1) }}k
               </div>
-              <div class="text-xs text-tertiary-text mt-1">
-                匹配度: {{ (job.similarity * 100).toFixed(0) }}%
+              <!-- 匹配度进度条 -->
+              <div class="mt-2">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="text-secondary-text">匹配度</span>
+                  <span class="font-semibold" :class="job.similarity >= 0.8 ? 'text-green-500' : job.similarity >= 0.6 ? 'text-amber-500' : 'text-secondary-text'">
+                    {{ (job.similarity * 100).toFixed(0) }}%
+                  </span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-theme-muted/30 overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-700 ease-out"
+                    :class="job.similarity >= 0.8 ? 'bg-green-500' : job.similarity >= 0.6 ? 'bg-amber-500' : 'bg-theme-medium'"
+                    :style="{ width: `${job.similarity * 100}%` }"
+                  />
+                </div>
               </div>
             </div>
           </div>

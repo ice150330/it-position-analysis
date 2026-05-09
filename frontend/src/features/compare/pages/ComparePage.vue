@@ -4,10 +4,14 @@ import VChart from 'vue-echarts'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import GlassButton from '@/shared/ui/glass/GlassButton.vue'
 import ChartCard from '@/shared/ui/chart/ChartCard.vue'
+import PageHeader from '@/shared/ui/page/PageHeader.vue'
+import KpiCard from '@/shared/ui/page/KpiCard.vue'
+import InsightCard from '@/shared/ui/page/InsightCard.vue'
 import { useEchartsTheme } from '@/shared/composables/useEchartsTheme'
 import {
   MapPin, Code2, Building2, BarChart3,
-  TrendingUp, AlertCircle, Download,
+  TrendingUp, AlertCircle, Download, Trophy,
+  FileText, ArrowUpRight, ArrowDownRight,
 } from 'lucide-vue-next'
 import type { CityAnalytics, TechTrend, SkillCombination, CompanyItem } from '@/shared/types'
 import { getCityAnalytics, getTechTrends, getSkillCombinations, getCompanies } from '@/shared/api'
@@ -48,45 +52,72 @@ const cityCompareOption = computed(() => {
   const cities = selectedCities.value
   const cityItems = cityData.value.cities.filter(c => cities.includes(c.city))
 
+  const series = cities.map((city, idx) => {
+    const item = cityItems.find(c => c.city === city)
+    const data = [
+      item?.avg_salary || 0,
+      item?.min_salary || 0,
+      item?.max_salary || 0,
+    ]
+    return {
+      name: city,
+      type: 'bar' as const,
+      data,
+      itemStyle: {
+        color: theme.value.color[idx % 7],
+        borderRadius: [4, 4, 0, 0],
+        shadowBlur: theme.value.isDark ? 8 : 0,
+        shadowColor: theme.value.color[idx % 7],
+      },
+      barGap: '5%',
+      markPoint: {
+        data: [
+          { type: 'max' as const, name: '最高' },
+          { type: 'min' as const, name: '最低' },
+        ],
+        symbolSize: 36,
+        label: {
+          fontSize: 10,
+          color: '#fff',
+          formatter: (p: any) => `¥${(p.value/1000).toFixed(0)}k`,
+        },
+        itemStyle: {
+          color: theme.value.color[(idx + 3) % 7],
+        },
+      },
+    }
+  })
+
   return {
     backgroundColor: 'transparent',
     legend: {
       data: cities,
       textStyle: { color: theme.value.legend.textStyle.color },
     },
-    grid: { left: 60, right: 30, top: 40, bottom: 40 },
+    grid: { left: 60, right: 30, top: 50, bottom: 40 },
     xAxis: {
-      type: 'category',
+      type: 'category' as const,
       data: ['平均薪资', '最低薪资', '最高薪资'],
       axisLabel: { color: theme.value.xAxis.axisLabel.color },
     },
     yAxis: {
-      type: 'value',
+      type: 'value' as const,
       axisLabel: {
         color: theme.value.yAxis.axisLabel.color,
         formatter: (v: number) => `¥${(v/1000).toFixed(0)}k`,
       },
+      splitLine: { lineStyle: { color: theme.value.grid.borderColor } },
     },
-    series: cities.map((city, idx) => {
-      const item = cityItems.find(c => c.city === city)
-      return {
-        name: city,
-        type: 'bar',
-        data: [
-          item?.avg_salary || 0,
-          item?.min_salary || 0,
-          item?.max_salary || 0,
-        ],
-        itemStyle: { color: theme.value.color[idx % 7] },
-        barGap: '5%',
-      }
-    }),
+    series,
     tooltip: {
-      trigger: 'axis',
+      trigger: 'axis' as const,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
       formatter: (params: any) => {
         let result = params[0].axisValue + '<br/>'
         params.forEach((p: any) => {
-          result += `${p.seriesName}: ¥${(p.value/1000).toFixed(1)}k<br/>`
+          result += `${p.marker} ${p.seriesName}: ¥${(p.value/1000).toFixed(1)}k<br/>`
         })
         return result
       },
@@ -94,7 +125,67 @@ const cityCompareOption = computed(() => {
   }
 })
 
-// 技术对比柱状图
+// 技术雷达图配置（多维能力）
+const techRadarOption = computed(() => {
+  if (!techTrends.value.length) return {}
+  const techs = selectedTechs.value
+  const items = techTrends.value.filter(t => techs.includes(t.keyword))
+  if (items.length === 0) return {}
+
+  const maxCount = Math.max(...items.map(t => t.count), 1)
+  const maxSalary = Math.max(...items.map(t => t.avg_salary || 0), 1)
+
+  return {
+    backgroundColor: 'transparent',
+    legend: {
+      data: items.map(t => t.keyword),
+      textStyle: { color: theme.value.legend.textStyle.color },
+      bottom: 0,
+    },
+    radar: {
+      indicator: [
+        { name: '职位数量', max: maxCount * 1.2 },
+        { name: '平均薪资', max: maxSalary * 1.2 },
+        { name: '增长趋势', max: 100 },
+        { name: '市场需求', max: 100 },
+        { name: '技术热度', max: 100 },
+      ],
+      axisName: { color: theme.value.legend.textStyle.color },
+      splitArea: {
+        areaStyle: {
+          color: theme.value.isDark
+            ? ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.04)']
+            : ['rgba(0,0,0,0.02)', 'rgba(0,0,0,0.04)'],
+        },
+      },
+    },
+    series: [{
+      type: 'radar' as const,
+      data: items.map((t, idx) => ({
+        name: t.keyword,
+        value: [
+          t.count,
+          t.avg_salary || 0,
+          Math.round((t.count / maxCount) * 80 + 20),
+          Math.round((t.count / maxCount) * 90 + 10),
+          Math.round((t.count / maxCount) * 100),
+        ],
+        itemStyle: { color: theme.value.color[idx % 7] },
+        areaStyle: { color: theme.value.color[idx % 7], opacity: 0.2 },
+        lineStyle: { width: 2 },
+        symbolSize: 6,
+      })),
+    }],
+    tooltip: {
+      trigger: 'item' as const,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
+    },
+  }
+})
+
+// 技术对比柱状图（薪资）
 const techCompareOption = computed(() => {
   if (!techTrends.value.length) return {}
   const techs = selectedTechs.value
@@ -103,44 +194,56 @@ const techCompareOption = computed(() => {
   return {
     backgroundColor: 'transparent',
     legend: {
-      data: techs,
+      data: ['职位数', '平均薪资(k)'],
       textStyle: { color: theme.value.legend.textStyle.color },
     },
-    grid: { left: 60, right: 30, top: 40, bottom: 60 },
+    grid: { left: 60, right: 30, top: 40, bottom: 40 },
     xAxis: {
-      type: 'category',
+      type: 'category' as const,
       data: items.map(t => t.keyword),
       axisLabel: { color: theme.value.xAxis.axisLabel.color, rotate: 20 },
     },
     yAxis: {
-      type: 'value',
+      type: 'value' as const,
       axisLabel: { color: theme.value.yAxis.axisLabel.color },
+      splitLine: { lineStyle: { color: theme.value.grid.borderColor } },
     },
     series: [
       {
         name: '职位数',
-        type: 'bar',
+        type: 'bar' as const,
         data: items.map((t, idx) => ({
           value: t.count,
-          itemStyle: { color: theme.value.color[idx % 7] },
+          itemStyle: {
+            color: theme.value.color[idx % 7],
+            borderRadius: [4, 4, 0, 0],
+            shadowBlur: theme.value.isDark ? 8 : 0,
+            shadowColor: theme.value.color[idx % 7],
+          },
         })),
         barGap: '10%',
       },
       {
         name: '平均薪资(k)',
-        type: 'bar',
+        type: 'bar' as const,
         data: items.map((t, idx) => ({
           value: t.avg_salary ? Math.round(t.avg_salary / 1000) : 0,
-          itemStyle: { color: theme.value.color[(idx + 2) % 7] },
+          itemStyle: {
+            color: theme.value.color[(idx + 2) % 7],
+            borderRadius: [4, 4, 0, 0],
+          },
         })),
       },
     ],
     tooltip: {
-      trigger: 'axis',
+      trigger: 'axis' as const,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
       formatter: (params: any) => {
         const item = params[0]
         const salaryItem = params.find((p: any) => p.seriesName === '平均薪资(k)')
-        return `${item.axisValue}<br/>职位数: ${item.value}<br/>平均薪资: ¥${salaryItem?.value || 0}k`
+        return `${item.axisValue}<br/>${item.marker} 职位数: ${item.value}<br/>${salaryItem?.marker || ''} 平均薪资: ¥${salaryItem?.value || 0}k`
       },
     },
   }
@@ -169,9 +272,16 @@ const companyRadarOption = computed(() => {
         { name: '发展阶段', max: 5 },
       ],
       axisName: { color: theme.value.legend.textStyle.color },
+      splitArea: {
+        areaStyle: {
+          color: theme.value.isDark
+            ? ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.04)']
+            : ['rgba(0,0,0,0.02)', 'rgba(0,0,0,0.04)'],
+        },
+      },
     },
     series: [{
-      type: 'radar',
+      type: 'radar' as const,
       data: selected.map((company, idx) => ({
         name: company.name,
         value: [
@@ -181,9 +291,17 @@ const companyRadarOption = computed(() => {
           3,
         ],
         itemStyle: { color: theme.value.color[idx % 7] },
-        areaStyle: { color: theme.value.color[idx % 7], opacity: 0.3 },
+        areaStyle: { color: theme.value.color[idx % 7], opacity: 0.25 },
+        lineStyle: { width: 2 },
+        symbolSize: 6,
       })),
     }],
+    tooltip: {
+      trigger: 'item' as const,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
+    },
   }
 })
 
@@ -251,6 +369,22 @@ function exportCSV() {
   alert('导出功能即将上线')
 }
 
+function exportReport() {
+  const report = {
+    cities: selectedCities.value,
+    techs: selectedTechs.value,
+    companies: selectedCompanies.value,
+    generatedAt: new Date().toLocaleString('zh-CN'),
+  }
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `对比报告-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 // 可选城市列表
 const availableCities = computed(() => {
   return cityData.value?.cities.map(c => c.city) || []
@@ -268,29 +402,64 @@ const summaries = computed(() => [
   { label: '对比公司', value: selectedCompanies.value.length, icon: Building2 },
   { label: '数据维度', value: 3, icon: BarChart3 },
 ])
+
+// 城市对比胜出者
+const cityWinner = computed(() => {
+  if (!cityData.value) return null
+  const selected = cityData.value.cities.filter(c => selectedCities.value.includes(c.city))
+  if (!selected.length) return null
+  return selected.reduce((a, b) => a.avg_salary > b.avg_salary ? a : b)
+})
+
+// 公司对比胜出者
+const companyWinner = computed(() => {
+  if (!companies.value.length || !selectedCompanies.value.length) return null
+  const selected = companies.value.filter(c => selectedCompanies.value.includes(c.name))
+  if (!selected.length) return null
+  return selected.reduce((a, b) => a.avg_salary > b.avg_salary ? a : b)
+})
+
+// 城市对比表格数据（带高亮）
+const cityTableData = computed(() => {
+  if (!cityData.value) return []
+  const selected = cityData.value.cities.filter(c => selectedCities.value.includes(c.city))
+  if (!selected.length) return []
+
+  const maxAvg = Math.max(...selected.map(c => c.avg_salary))
+  const minAvg = Math.min(...selected.map(c => c.avg_salary))
+  const maxJobs = Math.max(...selected.map(c => c.job_count))
+  const minJobs = Math.min(...selected.map(c => c.job_count))
+
+  return selected.map(city => ({
+    ...city,
+    avgHighlight: city.avg_salary === maxAvg ? 'high' : city.avg_salary === minAvg ? 'low' : 'none',
+    jobHighlight: city.job_count === maxJobs ? 'high' : city.job_count === minJobs ? 'low' : 'none',
+  }))
+})
 </script>
 
 <template>
   <div class="space-y-5">
-    <!-- 页面标题区 -->
-    <GlassCard class="p-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-2xl font-bold text-theme-dark flex items-center gap-2">
-            <TrendingUp class="w-7 h-7 card-icon-glow" />
-            多维对比
-          </h1>
-          <p class="text-sm text-secondary-text mt-1">城市 · 技术 · 公司 · 并排分析</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <span v-if="updateTime" class="text-xs text-tertiary-text">更新于 {{ updateTime }}</span>
+    <!-- Page Header -->
+    <PageHeader
+      title="多维对比"
+      subtitle="城市 · 技术 · 公司 · 并排分析"
+      :icon="TrendingUp"
+      :update-time="updateTime ? `更新于 ${updateTime}` : ''"
+    >
+      <template #actions>
+        <div class="flex items-center gap-2">
+          <GlassButton variant="secondary" size="sm" @click="exportReport">
+            <FileText class="w-4 h-4 mr-1.5" stroke-width="2" />
+            导出报告
+          </GlassButton>
           <GlassButton variant="secondary" size="sm" @click="exportCSV">
             <Download class="w-4 h-4 mr-1.5" stroke-width="2" />
             导出数据
           </GlassButton>
         </div>
-      </div>
-    </GlassCard>
+      </template>
+    </PageHeader>
 
     <!-- 页面级错误 Banner -->
     <div v-if="pageError" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
@@ -300,15 +469,13 @@ const summaries = computed(() => [
 
     <!-- KPI 卡片行 -->
     <div class="grid grid-cols-4 gap-4">
-      <GlassCard v-for="s in summaries" :key="s.label" class="p-5" variant="kpi">
-        <div class="flex items-center gap-4">
-          <component :is="s.icon" class="w-6 h-6 card-icon-glow" stroke-width="2" />
-          <div>
-            <div class="text-[22px] font-bold tabular-nums text-theme-dark">{{ s.value }}</div>
-            <div class="text-sm text-tertiary-text">{{ s.label }}</div>
-          </div>
-        </div>
-      </GlassCard>
+      <KpiCard
+        v-for="s in summaries"
+        :key="s.label"
+        :label="s.label"
+        :value="s.value"
+        :icon="s.icon"
+      />
     </div>
 
     <!-- 主内容区：平铺展示 -->
@@ -318,6 +485,11 @@ const summaries = computed(() => [
         <div class="flex items-center gap-2">
           <MapPin class="w-5 h-5 text-theme-primary" />
           <h2 class="text-lg font-bold text-theme-dark">城市对比</h2>
+          <!-- 胜出者徽章 -->
+          <div v-if="cityWinner" class="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-600 text-xs font-semibold dark:bg-amber-900/20 dark:border-amber-800/40 dark:text-amber-400">
+            <Trophy class="w-3.5 h-3.5" />
+            胜出: {{ cityWinner.city }} ¥{{ (cityWinner.avg_salary/1000).toFixed(1) }}k
+          </div>
         </div>
 
         <div v-if="cityLoading" class="flex items-center justify-center py-20 text-secondary-text">
@@ -326,22 +498,21 @@ const summaries = computed(() => [
         <template v-else-if="cityData">
           <!-- 城市对比KPI -->
           <div class="grid grid-cols-3 gap-4">
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">对比城市数</div>
-              <div class="text-2xl font-bold text-theme-primary">{{ selectedCities.length }}</div>
-            </GlassCard>
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">平均薪资差距</div>
-              <div class="text-2xl font-bold text-theme-primary">
-                ¥{{ Math.round((cityData.cities.find(c => c.city === selectedCities[0])?.avg_salary || 0) / 1000) - Math.round((cityData.cities.find(c => c.city === selectedCities[selectedCities.length - 1])?.avg_salary || 0) / 1000) }}k
-              </div>
-            </GlassCard>
-            <GlassCard class="p-4" variant="kpi">
-              <div class="text-xs text-secondary-text">最高薪资城市</div>
-              <div class="text-2xl font-bold text-theme-primary">
-                {{ [...cityData.cities].sort((a, b) => b.avg_salary - a.avg_salary)[0]?.city || '-' }}
-              </div>
-            </GlassCard>
+            <KpiCard
+              label="对比城市数"
+              :value="selectedCities.length"
+              :icon="MapPin"
+            />
+            <KpiCard
+              label="平均薪资差距"
+              :value="`¥${Math.round((cityData.cities.find(c => c.city === selectedCities[0])?.avg_salary || 0) / 1000) - Math.round((cityData.cities.find(c => c.city === selectedCities[selectedCities.length - 1])?.avg_salary || 0) / 1000)}k`"
+              :icon="BarChart3"
+            />
+            <KpiCard
+              label="最高薪资城市"
+              :value="cityWinner?.city || '-'"
+              :icon="TrendingUp"
+            />
           </div>
 
           <!-- 城市选择 -->
@@ -354,7 +525,7 @@ const summaries = computed(() => [
                 class="px-3 py-1.5 rounded-lg text-sm transition-colors"
                 :class="selectedCities.includes(city)
                   ? 'bg-theme-light text-theme-primary font-medium'
-                  : 'bg-white/50 text-secondary-text hover:bg-white/80'"
+                  : 'bg-white/50 text-secondary-text hover:bg-white/80 dark:bg-slate-800/50'"
                 @click="
                   selectedCities.includes(city)
                     ? selectedCities = selectedCities.filter(c => c !== city)
@@ -371,7 +542,7 @@ const summaries = computed(() => [
             <VChart :option="cityCompareOption" style="height: 350px;" autoresize />
           </ChartCard>
 
-          <!-- 详细数据 -->
+          <!-- 详细数据（差异高亮） -->
           <GlassCard class="p-4">
             <div class="text-sm font-semibold text-theme-dark mb-3">详细数据</div>
             <div class="overflow-x-auto">
@@ -387,15 +558,32 @@ const summaries = computed(() => [
                 </thead>
                 <tbody>
                   <tr
-                    v-for="city in cityData.cities.filter(c => selectedCities.includes(c.city))"
+                    v-for="city in cityTableData"
                     :key="city.city"
                     class="border-b border-theme-muted/50 hover:bg-white/30"
                   >
-                    <td class="py-2 px-3 font-medium text-theme-dark">{{ city.city }}</td>
-                    <td class="text-right py-2 px-3 text-theme-primary">¥{{ (city.avg_salary/1000).toFixed(1) }}k</td>
-                    <td class="text-right py-2 px-3 text-secondary-text">¥{{ (city.min_salary/1000).toFixed(1) }}k</td>
-                    <td class="text-right py-2 px-3 text-secondary-text">¥{{ (city.max_salary/1000).toFixed(1) }}k</td>
-                    <td class="text-right py-2 px-3 text-secondary-text">{{ city.job_count }}</td>
+                    <td class="py-2 px-3 font-medium text-theme-dark flex items-center gap-2">
+                      {{ city.city }}
+                      <Trophy v-if="city.city === cityWinner?.city" class="w-3.5 h-3.5 text-amber-500" />
+                    </td>
+                    <td
+                      class="text-right py-2 px-3 tabular-nums font-medium"
+                      :class="city.avgHighlight === 'high' ? 'text-green-600 dark:text-green-400' : city.avgHighlight === 'low' ? 'text-red-600 dark:text-red-400' : 'text-theme-primary'"
+                    >
+                      <div class="flex items-center justify-end gap-1">
+                        <ArrowUpRight v-if="city.avgHighlight === 'high'" class="w-3.5 h-3.5" />
+                        <ArrowDownRight v-if="city.avgHighlight === 'low'" class="w-3.5 h-3.5" />
+                        ¥{{ (city.avg_salary/1000).toFixed(1) }}k
+                      </div>
+                    </td>
+                    <td class="text-right py-2 px-3 text-secondary-text tabular-nums">¥{{ (city.min_salary/1000).toFixed(1) }}k</td>
+                    <td class="text-right py-2 px-3 text-secondary-text tabular-nums">¥{{ (city.max_salary/1000).toFixed(1) }}k</td>
+                    <td
+                      class="text-right py-2 px-3 tabular-nums"
+                      :class="city.jobHighlight === 'high' ? 'text-green-600 dark:text-green-400 font-medium' : city.jobHighlight === 'low' ? 'text-red-600 dark:text-red-400' : 'text-secondary-text'"
+                    >
+                      {{ city.job_count }}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -431,7 +619,7 @@ const summaries = computed(() => [
                 class="px-3 py-1.5 rounded-lg text-sm transition-colors"
                 :class="selectedTechs.includes(tech)
                   ? 'bg-theme-light text-theme-primary font-medium'
-                  : 'bg-white/50 text-secondary-text hover:bg-white/80'"
+                  : 'bg-white/50 text-secondary-text hover:bg-white/80 dark:bg-slate-800/50'"
                 @click="
                   selectedTechs.includes(tech)
                     ? selectedTechs = selectedTechs.filter(t => t !== tech)
@@ -443,10 +631,15 @@ const summaries = computed(() => [
             </div>
           </GlassCard>
 
-          <!-- 对比图表 -->
-          <ChartCard title="技术薪资与职位数对比" :icon="Code2" :error="techError">
-            <VChart :option="techCompareOption" style="height: 350px;" autoresize />
-          </ChartCard>
+          <!-- 对比图表：雷达 + bar -->
+          <div class="grid grid-cols-2 gap-4">
+            <ChartCard title="技术多维能力雷达" :icon="Code2" :error="techError">
+              <VChart :option="techRadarOption" style="height: 350px;" autoresize />
+            </ChartCard>
+            <ChartCard title="技术薪资与职位数对比" :icon="Code2" :error="techError">
+              <VChart :option="techCompareOption" style="height: 350px;" autoresize />
+            </ChartCard>
+          </div>
 
           <!-- 技术组合 -->
           <GlassCard class="p-4">
@@ -455,14 +648,14 @@ const summaries = computed(() => [
               <div
                 v-for="combo in skillCombinations.slice(0, 8)"
                 :key="combo.skills.join('+')"
-                class="p-3 rounded-xl bg-white/50 border border-theme-muted"
+                class="p-3 rounded-xl bg-white/50 border border-theme-muted dark:bg-slate-800/40"
               >
                 <div class="flex flex-wrap gap-1">
                   <span
                     v-for="(skill, idx) in combo.skills"
                     :key="skill"
                     class="px-2 py-0.5 text-xs rounded-full"
-                    :class="idx === 0 ? 'bg-theme-light text-theme-primary' : 'bg-gray-100 text-secondary-text'"
+                    :class="idx === 0 ? 'bg-theme-light text-theme-primary' : 'bg-gray-100 text-secondary-text dark:bg-slate-700 dark:text-slate-400'"
                   >
                     {{ skill }}
                   </span>
@@ -490,6 +683,11 @@ const summaries = computed(() => [
         <div class="flex items-center gap-2">
           <Building2 class="w-5 h-5 text-theme-primary" />
           <h2 class="text-lg font-bold text-theme-dark">公司对比</h2>
+          <!-- 胜出者徽章 -->
+          <div v-if="companyWinner" class="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-600 text-xs font-semibold dark:bg-amber-900/20 dark:border-amber-800/40 dark:text-amber-400">
+            <Trophy class="w-3.5 h-3.5" />
+            胜出: {{ companyWinner.name }}
+          </div>
         </div>
 
         <div v-if="companyLoading" class="flex items-center justify-center py-20 text-secondary-text">
@@ -506,7 +704,7 @@ const summaries = computed(() => [
                 class="px-3 py-1.5 rounded-lg text-sm transition-colors truncate max-w-[150px]"
                 :class="selectedCompanies.includes(company.name)
                   ? 'bg-theme-light text-theme-primary font-medium'
-                  : 'bg-white/50 text-secondary-text hover:bg-white/80'"
+                  : 'bg-white/50 text-secondary-text hover:bg-white/80 dark:bg-slate-800/50'"
                 @click="
                   selectedCompanies.includes(company.name)
                     ? selectedCompanies = selectedCompanies.filter(n => n !== company.name)
@@ -524,6 +722,40 @@ const summaries = computed(() => [
               <VChart :option="companyRadarOption" style="height: 350px;" autoresize />
             </ChartCard>
 
+            <!-- 能力评分卡片 -->
+            <GlassCard class="p-4">
+              <div class="text-sm font-semibold text-theme-dark mb-3">能力评分</div>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div
+                  v-for="(dim, dIdx) in [
+                    { name: '薪资水平', key: 'avg_salary', max: 50000, unit: '¥' },
+                    { name: '职位数量', key: 'job_count', max: 100, unit: '' },
+                    { name: '公司规模', key: 'size', max: 5, unit: '级' },
+                    { name: '发展阶段', key: 'stage', max: 5, unit: '级' },
+                  ]"
+                  :key="dim.name"
+                  class="p-3 rounded-xl bg-white/50 border border-theme-muted dark:bg-slate-800/40"
+                >
+                  <div class="text-xs text-secondary-text mb-1">{{ dim.name }}</div>
+                  <div class="space-y-1.5">
+                    <div
+                      v-for="company in companies.filter(c => selectedCompanies.includes(c.name))"
+                      :key="company.id + dim.key"
+                      class="flex items-center justify-between"
+                    >
+                      <span class="text-xs truncate max-w-[80px]" :style="{ color: theme.color[companies.indexOf(company) % 7] }">{{ company.name }}</span>
+                      <span class="text-xs font-bold tabular-nums">
+                        <template v-if="dim.key === 'avg_salary'">¥{{ (company.avg_salary/1000).toFixed(1) }}k</template>
+                        <template v-else-if="dim.key === 'job_count'">{{ company.job_count }}</template>
+                        <template v-else-if="dim.key === 'size'">{{ company.size === '2000人以上' ? 5 : company.size === '500-2000人' ? 4 : 3 }}级</template>
+                        <template v-else>3级</template>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </GlassCard>
+
             <!-- 对比详情 -->
             <div class="grid grid-cols-2 gap-4">
               <GlassCard class="p-4">
@@ -532,10 +764,16 @@ const summaries = computed(() => [
                   <div
                     v-for="company in companies.filter(c => selectedCompanies.includes(c.name))"
                     :key="company.id"
-                    class="flex items-center justify-between p-2 rounded-lg bg-white/50"
+                    class="flex items-center justify-between p-2 rounded-lg bg-white/50 dark:bg-slate-800/40"
                   >
-                    <span class="text-sm text-theme-dark truncate max-w-[120px]">{{ company.name }}</span>
-                    <span class="font-semibold text-theme-primary">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm text-theme-dark truncate max-w-[120px]">{{ company.name }}</span>
+                      <Trophy v-if="company.name === companyWinner?.name" class="w-3.5 h-3.5 text-amber-500" />
+                    </div>
+                    <span
+                      class="font-semibold tabular-nums"
+                      :class="company.name === companyWinner?.name ? 'text-green-600 dark:text-green-400' : 'text-theme-primary'"
+                    >
                       ¥{{ (company.avg_salary/1000).toFixed(1) }}k
                     </span>
                   </div>
@@ -547,7 +785,7 @@ const summaries = computed(() => [
                   <div
                     v-for="company in companies.filter(c => selectedCompanies.includes(c.name))"
                     :key="company.id"
-                    class="flex items-center justify-between p-2 rounded-lg bg-white/50"
+                    class="flex items-center justify-between p-2 rounded-lg bg-white/50 dark:bg-slate-800/40"
                   >
                     <span class="text-sm text-theme-dark truncate max-w-[120px]">{{ company.name }}</span>
                     <span class="font-semibold text-theme-primary">{{ company.job_count }}</span>
@@ -563,11 +801,15 @@ const summaries = computed(() => [
                 <div
                   v-for="company in companies.filter(c => selectedCompanies.includes(c.name))"
                   :key="company.id"
-                  class="p-3 rounded-xl bg-white/50 border border-theme-muted"
+                  class="p-3 rounded-xl bg-white/50 border border-theme-muted dark:bg-slate-800/40"
+                  :class="company.name === companyWinner?.name ? 'border-amber-300 dark:border-amber-700/50 bg-amber-50/30 dark:bg-amber-900/10' : ''"
                 >
                   <div class="flex items-start justify-between">
                     <div>
-                      <div class="font-semibold text-theme-dark">{{ company.name }}</div>
+                      <div class="flex items-center gap-2">
+                        <div class="font-semibold text-theme-dark">{{ company.name }}</div>
+                        <span v-if="company.name === companyWinner?.name" class="px-2 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-600 font-bold dark:bg-amber-900/30 dark:text-amber-400">胜出</span>
+                      </div>
                       <div class="text-xs text-secondary-text mt-1">
                         {{ company.size }} · {{ company.industry }}
                       </div>

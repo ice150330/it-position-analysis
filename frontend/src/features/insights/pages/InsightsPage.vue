@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted } from 'vue'
+import VChart from 'vue-echarts'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import GlassButton from '@/shared/ui/glass/GlassButton.vue'
 import ChartCard from '@/shared/ui/chart/ChartCard.vue'
+import PageHeader from '@/shared/ui/page/PageHeader.vue'
+import KpiCard from '@/shared/ui/page/KpiCard.vue'
+import InsightCard from '@/shared/ui/page/InsightCard.vue'
 import { useEchartsTheme } from '@/shared/composables/useEchartsTheme'
 import {
   TrendingUp, Map, Sparkles, AlertCircle,
+  Lightbulb, BookOpen, Clock, Target,
+  ArrowRight, Zap, CheckCircle2,
 } from 'lucide-vue-next'
 import type { TechForecast, CareerPathResult, JobMatchResult } from '@/shared/types'
 import { getTechForecast, getCareerPath, matchJobs } from '@/shared/api'
@@ -35,6 +41,21 @@ const selectedSkill = ref('Python')
 
 const skillOptions = ['Python', 'Java', 'Go', 'Vue', 'React', '大数据', 'AI/ML', '算法']
 
+// 相关技术推荐（模拟数据）
+const relatedSkills = computed(() => {
+  const map: Record<string, string[]> = {
+    Python: ['Django', 'FastAPI', 'Pandas', 'NumPy', 'TensorFlow'],
+    Java: ['Spring Boot', 'MyBatis', 'Redis', 'Kafka', 'Microservices'],
+    Go: ['Gin', 'GORM', 'gRPC', 'Docker', 'Kubernetes'],
+    Vue: ['TypeScript', 'Pinia', 'Vite', 'TailwindCSS', 'Nuxt'],
+    React: ['Next.js', 'Redux', 'TypeScript', 'GraphQL', 'Styled Components'],
+    大数据: ['Spark', 'Hadoop', 'Flink', 'Hive', 'Kafka'],
+    'AI/ML': ['PyTorch', 'Scikit-learn', 'OpenCV', 'NLP', 'LLM'],
+    算法: ['LeetCode', '数据结构', '动态规划', '图论', '机器学习'],
+  }
+  return map[selectedSkill.value] || []
+})
+
 // 职业路径
 const careerData = ref<CareerPathResult | null>(null)
 const careerLoading = ref(false)
@@ -55,69 +76,131 @@ const matchQuery = ref('')
 // 预测图表配置
 const forecastChartOption = computed(() => {
   if (!forecastData.value) return {}
-  const historical = forecastData.value.forecasts.filter(f => !f.month.includes('预测'))
-  const predictions = forecastData.value.forecasts.filter(f => f.month.includes('预测'))
+  const all = forecastData.value.forecasts
+  const historical = all.filter(f => !f.month.includes('预测'))
+  const predictions = all.filter(f => f.month.includes('预测'))
+  const splitIndex = historical.length - 1
+
+  // Build prediction interval (±15%)
+  const upperData = all.map((f, i) =>
+    f.month.includes('预测') ? Math.round(f.predicted_count * 1.15) : null
+  )
+  const lowerData = all.map((f, i) =>
+    f.month.includes('预测') ? Math.round(f.predicted_count * 0.85) : null
+  )
+  const histData = all.map((f, i) =>
+    !f.month.includes('预测') ? f.predicted_count : null
+  )
+  const predData = all.map((f, i) =>
+    f.month.includes('预测') ? f.predicted_count : null
+  )
 
   return {
     backgroundColor: 'transparent',
-    grid: { left: 60, right: 30, top: 30, bottom: 40 },
+    grid: { left: 60, right: 30, top: 40, bottom: 50 },
     legend: {
-      data: ['历史数据', '预测值'],
+      data: ['历史数据', '预测值', '预测区间'],
       textStyle: { color: theme.value.legend.textStyle.color },
     },
     xAxis: {
-      type: 'category',
-      data: forecastData.value.forecasts.map(f => f.month),
+      type: 'category' as const,
+      data: all.map(f => f.month),
       axisLabel: { color: theme.value.xAxis.axisLabel.color, rotate: 30 },
       boundaryGap: false,
+      splitLine: { show: true, lineStyle: { color: theme.value.grid.borderColor, type: 'dashed' as const } },
     },
     yAxis: {
-      type: 'value',
+      type: 'value' as const,
       axisLabel: { color: theme.value.yAxis.axisLabel.color },
+      splitLine: { lineStyle: { color: theme.value.grid.borderColor } },
     },
     series: [
       {
-        name: '历史数据',
-        type: 'line',
-        data: historical.map(f => f.predicted_count),
+        name: '预测区间',
+        type: 'line' as const,
+        data: upperData,
         smooth: true,
-        lineStyle: { color: theme.value.color[0], width: 2 },
-        itemStyle: { color: theme.value.color[0] },
+        symbol: 'none',
+        lineStyle: { color: theme.value.color[3], width: 1, type: 'dashed' as const },
+        areaStyle: {
+          color: theme.value.color[3],
+          opacity: 0.15,
+        },
+        z: 1,
+      },
+      {
+        name: '预测区间',
+        type: 'line' as const,
+        data: lowerData,
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { color: theme.value.color[3], width: 1, type: 'dashed' as const },
+        z: 1,
+      },
+      {
+        name: '历史数据',
+        type: 'line' as const,
+        data: histData,
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 8,
+        lineStyle: { color: theme.value.color[0], width: 3 },
+        itemStyle: { color: theme.value.color[0], borderColor: theme.value.isDark ? 'var(--bg-base)' : '#fff', borderWidth: 2 },
         areaStyle: {
           color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
+            type: 'linear' as const, x: 0, y: 0, x2: 0, y2: 1,
             colorStops: [
               { offset: 0, color: theme.value.color[0] },
               { offset: 1, color: theme.value.color[6] },
             ],
           },
         },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: theme.value.color[2], width: 2, type: 'dashed' as const },
+          label: {
+            show: true,
+            formatter: '历史/预测分界',
+            color: theme.value.textStyle.color,
+            position: 'insideEndTop',
+          },
+          data: [
+            { xAxis: splitIndex },
+          ],
+        },
+        z: 2,
       },
       {
         name: '预测值',
-        type: 'line',
-        data: predictions.map(f => f.predicted_count),
+        type: 'line' as const,
+        data: predData,
         smooth: true,
-        lineStyle: { color: theme.value.color[2], width: 2, type: 'dashed' },
-        itemStyle: { color: theme.value.color[2] },
+        symbol: 'circle',
+        symbolSize: 8,
+        lineStyle: { color: theme.value.color[2], width: 3, type: 'dashed' as const },
+        itemStyle: { color: theme.value.color[2], borderColor: theme.value.isDark ? 'var(--bg-base)' : '#fff', borderWidth: 2 },
         areaStyle: {
           color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
+            type: 'linear' as const, x: 0, y: 0, x2: 0, y2: 1,
             colorStops: [
               { offset: 0, color: theme.value.color[2] },
               { offset: 1, color: theme.value.color[6] },
             ],
           },
         },
+        z: 2,
       },
     ],
     tooltip: {
-      trigger: 'axis',
+      trigger: 'axis' as const,
+      backgroundColor: theme.value.tooltip.backgroundColor,
+      borderColor: theme.value.tooltip.borderColor,
+      textStyle: { color: theme.value.tooltip.textStyle.color },
       formatter: (params: any) => {
-        const p = params[0]
-        return `${p.axisValue}<br/>职位数: ${p.value[0] ?? p.value}`
+        const p = params.find((x: any) => x.value != null) || params[0]
+        if (!p) return ''
+        return `${p.axisValue}<br/>职位数: ${p.value}`
       },
     },
   }
@@ -177,18 +260,12 @@ onMounted(() => {
 
 <template>
   <div class="space-y-8">
-    <!-- 页面标题区 -->
-    <GlassCard class="p-6">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-theme-light flex items-center justify-center">
-          <Sparkles class="w-6 h-6 text-theme-primary" />
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold text-theme-dark">趋势洞察</h1>
-          <p class="text-sm text-secondary-text">技术预测 · 职业路径 · 智能匹配</p>
-        </div>
-      </div>
-    </GlassCard>
+    <!-- Page Header -->
+    <PageHeader
+      title="趋势洞察"
+      subtitle="技术预测 · 职业路径 · 智能匹配"
+      :icon="Sparkles"
+    />
 
     <!-- 页面级错误 Banner -->
     <div
@@ -227,7 +304,7 @@ onMounted(() => {
               class="px-4 py-2 rounded-xl text-sm transition-colors"
               :class="selectedSkill === skill
                 ? 'bg-theme-light text-theme-primary font-medium'
-                : 'bg-white/50 text-secondary-text hover:bg-white/80'"
+                : 'bg-white/50 text-secondary-text hover:bg-white/80 dark:bg-slate-800/50'"
               @click="selectedSkill = skill; loadForecast()"
             >
               {{ skill }}
@@ -256,48 +333,69 @@ onMounted(() => {
       <!-- Content -->
       <template v-else-if="forecastData">
         <div class="grid grid-cols-3 gap-4">
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">当前热门度</div>
-            <div class="text-2xl font-bold text-theme-primary">
-              {{ forecastData.forecasts[forecastData.forecasts.length - 1]?.predicted_count ?? 0 }}
-            </div>
-            <div class="text-xs text-secondary-text mt-1">个相关职位</div>
-          </GlassCard>
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">预测趋势</div>
-            <div class="text-2xl font-bold text-theme-primary">
-              {{ forecastData.forecasts.length > 1 &&
-                  forecastData.forecasts[forecastData.forecasts.length - 1].predicted_count >
-                  forecastData.forecasts[0].predicted_count ? '↑ 上升' : '↓ 下降' }}
-            </div>
-          </GlassCard>
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">置信度</div>
-            <div class="text-2xl font-bold text-theme-primary">
-              {{ (forecastData.forecasts[forecastData.forecasts.length - 1]?.confidence * 100).toFixed(0) }}%
-            </div>
-          </GlassCard>
+          <KpiCard
+            label="当前热门度"
+            :value="forecastData.forecasts[forecastData.forecasts.length - 1]?.predicted_count ?? 0"
+            suffix="个相关职位"
+            :icon="TrendingUp"
+            :trend="forecastData.forecasts.length > 1
+              ? Math.round((forecastData.forecasts[forecastData.forecasts.length - 1].predicted_count - forecastData.forecasts[0].predicted_count)
+                / forecastData.forecasts[0].predicted_count * 100)
+              : 0"
+            trend-label="趋势"
+          />
+          <KpiCard
+            label="预测趋势"
+            :value="forecastData.forecasts.length > 1 &&
+              forecastData.forecasts[forecastData.forecasts.length - 1].predicted_count >
+              forecastData.forecasts[0].predicted_count ? '↑ 上升' : '↓ 下降'"
+            :icon="Zap"
+          />
+          <KpiCard
+            label="置信度"
+            :value="`${(forecastData.forecasts[forecastData.forecasts.length - 1]?.confidence * 100).toFixed(0)}%`"
+            :icon="Target"
+            :trend="Math.round((forecastData.forecasts[forecastData.forecasts.length - 1]?.confidence || 0) * 100)"
+            trend-label="可信度"
+          />
         </div>
 
         <ChartCard title="技术趋势预测" :icon="TrendingUp">
           <VChart :option="forecastChartOption" style="height: 350px;" autoresize />
         </ChartCard>
 
+        <!-- 相关技术推荐卡片 -->
+        <GlassCard class="p-4">
+          <div class="text-sm font-semibold text-theme-dark mb-3 flex items-center gap-2">
+            <BookOpen class="w-4 h-4 text-theme-primary" />
+            {{ selectedSkill }} 相关技术推荐
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span
+              v-for="skill in relatedSkills"
+              :key="skill"
+              class="px-4 py-2 rounded-xl text-sm font-medium bg-theme-light text-theme-primary border border-theme-muted/40 transition-all duration-200 hover:scale-105 hover:shadow-md cursor-default"
+            >
+              {{ skill }}
+            </span>
+          </div>
+        </GlassCard>
+
         <GlassCard class="p-4">
           <div class="text-sm font-semibold text-theme-dark mb-3">趋势洞察</div>
           <div class="space-y-2">
-            <div class="p-3 rounded-xl bg-theme-light/30 border border-theme-muted">
-              <div class="font-medium text-theme-dark">热门技能</div>
-              <div class="text-sm text-secondary-text mt-1">
-                {{ selectedSkill }} 需求持续增长，是目前市场上最热门的技术方向之一
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-theme-light/30 border border-theme-muted">
-              <div class="font-medium text-theme-dark">学习建议</div>
-              <div class="text-sm text-secondary-text mt-1">
-                建议结合 {{ skillOptions.filter(s => s !== selectedSkill)[0] }} 等相关技术，形成技术栈组合优势
-              </div>
-            </div>
+            <InsightCard
+              title="热门技能"
+              :description="`${selectedSkill} 需求持续增长，是目前市场上最热门的技术方向之一`"
+              :icon="Lightbulb"
+              accent="success"
+            />
+            <InsightCard
+              title="学习建议"
+              :description="`建议结合 ${skillOptions.filter(s => s !== selectedSkill)[0]} 等相关技术，形成技术栈组合优势`"
+              :icon="Lightbulb"
+              accent="info"
+            />
           </div>
         </GlassCard>
       </template>
@@ -325,7 +423,7 @@ onMounted(() => {
             <label class="block text-xs text-secondary-text mb-1">当前职位</label>
             <select
               v-model="careerForm.currentRole"
-              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm"
+              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm dark:bg-slate-800/60"
             >
               <option v-for="role in roleOptions" :key="role" :value="role">{{ role }}</option>
             </select>
@@ -334,7 +432,7 @@ onMounted(() => {
             <label class="block text-xs text-secondary-text mb-1">目标职位</label>
             <select
               v-model="careerForm.targetRole"
-              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm"
+              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm dark:bg-slate-800/60"
             >
               <option v-for="role in roleOptions" :key="role" :value="role">{{ role }}</option>
             </select>
@@ -346,7 +444,7 @@ onMounted(() => {
               type="number"
               min="0"
               max="30"
-              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm"
+              class="w-full px-3 py-2 rounded-xl border border-theme-muted bg-white/60 text-sm dark:bg-slate-800/60"
             />
           </div>
         </div>
@@ -372,20 +470,21 @@ onMounted(() => {
       <!-- Content -->
       <template v-if="careerData">
         <div class="grid grid-cols-3 gap-4">
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">目标薪资范围</div>
-            <div class="text-lg font-bold text-theme-primary">
-              ¥{{ (careerData.estimated_salary_range.min/1000).toFixed(0) }}k - ¥{{ (careerData.estimated_salary_range.max/1000).toFixed(0) }}k
-            </div>
-          </GlassCard>
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">预计时间</div>
-            <div class="text-lg font-bold text-theme-primary">{{ careerData.estimated_time }}</div>
-          </GlassCard>
-          <GlassCard class="p-4" variant="kpi">
-            <div class="text-xs text-secondary-text">技能差距</div>
-            <div class="text-lg font-bold text-theme-primary">{{ careerData.skill_gaps.length }} 项</div>
-          </GlassCard>
+          <KpiCard
+            label="目标薪资范围"
+            :value="`¥${(careerData.estimated_salary_range.min/1000).toFixed(0)}k - ¥${(careerData.estimated_salary_range.max/1000).toFixed(0)}k`"
+            :icon="DollarSign"
+          />
+          <KpiCard
+            label="预计时间"
+            :value="careerData.estimated_time"
+            :icon="Clock"
+          />
+          <KpiCard
+            label="技能差距"
+            :value="`${careerData.skill_gaps.length} 项`"
+            :icon="Target"
+          />
         </div>
 
         <div class="grid grid-cols-2 gap-4">
@@ -395,7 +494,7 @@ onMounted(() => {
               <div
                 v-for="skill in careerData.skill_gaps"
                 :key="skill"
-                class="flex items-center gap-2 p-2 rounded-lg bg-red-50/50 border border-red-200"
+                class="flex items-center gap-2 p-2 rounded-lg bg-red-50/50 border border-red-200 dark:bg-red-900/20 dark:border-red-800/40"
               >
                 <span class="w-2 h-2 rounded-full bg-red-400"></span>
                 <span class="text-sm text-theme-dark">{{ skill }}</span>
@@ -403,19 +502,24 @@ onMounted(() => {
             </div>
           </GlassCard>
           <GlassCard class="p-4">
-            <div class="text-sm font-semibold text-theme-dark mb-3">学习步骤</div>
-            <div class="space-y-3 max-h-[300px] overflow-y-auto">
+            <div class="text-sm font-semibold text-theme-dark mb-3">成长时间轴</div>
+            <div class="space-y-4 max-h-[300px] overflow-y-auto">
               <div
-                v-for="step in careerData.steps"
+                v-for="(step, idx) in careerData.steps"
                 :key="step.step"
-                class="flex gap-3"
+                class="flex gap-4 relative"
               >
-                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-theme-light text-theme-primary flex items-center justify-center text-xs font-bold">
+                <!-- Timeline line -->
+                <div v-if="idx < careerData.steps.length - 1" class="absolute left-3 top-8 bottom-0 w-0.5 bg-theme-muted/40" />
+                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-theme-light text-theme-primary flex items-center justify-center text-xs font-bold z-10">
                   {{ step.step }}
                 </div>
-                <div>
-                  <div class="font-medium text-theme-dark">{{ step.skill }}</div>
-                  <div class="text-xs text-secondary-text">{{ step.action }}</div>
+                <div class="pb-2 flex-1">
+                  <div class="flex items-center gap-2">
+                    <div class="font-medium text-theme-dark">{{ step.skill }}</div>
+                    <ArrowRight v-if="idx < careerData.steps.length - 1" class="w-3 h-3 text-theme-muted" />
+                  </div>
+                  <div class="text-xs text-secondary-text mt-0.5">{{ step.action }}</div>
                   <div class="text-xs text-tertiary-text mt-1">{{ step.reason }}</div>
                 </div>
               </div>
@@ -447,7 +551,7 @@ onMounted(() => {
           v-model="matchQuery"
           rows="4"
           placeholder="例如: 3年以上Python开发经验，熟悉Django和PostgreSQL，关注微服务和云原生..."
-          class="w-full px-4 py-3 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary resize-none"
+          class="w-full px-4 py-3 rounded-xl border border-theme-muted bg-white/60 text-sm focus:outline-2 focus:outline-theme-primary resize-none dark:bg-slate-800/60"
         ></textarea>
         <div class="mt-3">
           <GlassButton variant="primary" :disabled="matchLoading" @click="loadMatch">
@@ -491,21 +595,28 @@ onMounted(() => {
                   >{{ tech }}</span>
                 </div>
               </div>
-              <div class="text-right">
+              <div class="text-right w-36">
                 <div v-if="job.salary || job.salary_avg" class="text-lg font-bold text-theme-primary">
                   ¥{{ ((job.salary || job.salary_avg) / 1000).toFixed(1) }}k
                 </div>
+                <!-- 匹配度进度条 -->
                 <div class="mt-2">
-                  <span
-                    class="px-3 py-1 rounded-full text-xs font-medium"
-                    :class="job.similarity >= 0.8
-                      ? 'bg-green-100 text-green-600'
-                      : job.similarity >= 0.6
-                        ? 'bg-yellow-100 text-yellow-600'
-                        : 'bg-gray-100 text-gray-600'"
-                  >
-                    {{ (job.similarity * 100).toFixed(0) }}% 匹配
-                  </span>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="text-secondary-text">匹配度</span>
+                    <span
+                      class="font-semibold"
+                      :class="job.similarity >= 0.8 ? 'text-green-500' : job.similarity >= 0.6 ? 'text-amber-500' : 'text-secondary-text'"
+                    >
+                      {{ (job.similarity * 100).toFixed(0) }}%
+                    </span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-theme-muted/30 overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all duration-700 ease-out"
+                      :class="job.similarity >= 0.8 ? 'bg-green-500' : job.similarity >= 0.6 ? 'bg-amber-500' : 'bg-theme-medium'"
+                      :style="{ width: `${job.similarity * 100}%` }"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

@@ -12,6 +12,8 @@ export interface EChartsTheme {
     backgroundColor: string
     borderColor: string
     textStyle: { color: string }
+    extraCssText: string
+    padding: number
   }
   grid: { borderColor: string }
   xAxis: {
@@ -24,6 +26,7 @@ export interface EChartsTheme {
     axisLabel: { color: string }
     splitLine: { lineStyle: { color: string } }
   }
+  isDark: boolean
 }
 
 function readVar(name: string): string {
@@ -37,8 +40,20 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255]
 }
 
-function paletteFromPrimary(primary: string): string[] {
+function paletteFromPrimary(primary: string, isDark: boolean): string[] {
   const [r, g, b] = hexToRgb(primary)
+  if (isDark) {
+    // Dark mode: slightly desaturated, higher opacity for visibility
+    return [
+      `rgba(${r},${g},${b},0.95)`,
+      `rgba(${r},${g},${b},0.75)`,
+      `rgba(${r},${g},${b},0.55)`,
+      `rgba(${r},${g},${b},0.40)`,
+      `rgba(${r},${g},${b},0.30)`,
+      `rgba(${r},${g},${b},0.18)`,
+      `rgba(${r},${g},${b},0.06)`,
+    ]
+  }
   return [
     `rgba(${r},${g},${b},1)`,
     `rgba(${r},${g},${b},0.8)`,
@@ -56,17 +71,25 @@ export function useEchartsTheme() {
   const theme = ref<EChartsTheme>(buildTheme())
 
   function buildTheme(): EChartsTheme {
+    const isDark = themeStore.colorMode === 'dark'
     const primary = readVar('--t-primary') || '#4F46E5'
-    const textPrimary = readVar('--text-primary') || '#1E293B'
-    const textSecondary = readVar('--text-secondary') || '#475569'
-    const textTertiary = readVar('--text-tertiary') || '#94A3B8'
-    const chartGrid = readVar('--chart-grid') || 'rgba(203,213,225,0.4)'
-    const tooltipBg = readVar('--chart-tooltip-bg') || 'rgba(255,255,255,0.9)'
-    const tooltipBorder = readVar('--chart-tooltip-border') || 'rgba(203,213,225,0.6)'
-    const tooltipText = readVar('--chart-tooltip-text') || '#1E293B'
+    const textPrimary = readVar('--text-primary') || (isDark ? '#F1F5F9' : '#1E293B')
+    const textSecondary = readVar('--text-secondary') || (isDark ? '#CBD5E1' : '#475569')
+    const textTertiary = readVar('--text-tertiary') || (isDark ? '#64748B' : '#94A3B8')
+    // Dark mode: lower grid opacity (0.1 instead of 0.2)
+    const gridAlpha = isDark ? '0.10' : '0.25'
+    const chartGrid = `rgba(148,163,184,${gridAlpha})`
+    const tooltipBg = readVar('--chart-tooltip-bg') || (isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.95)')
+    const tooltipBorder = readVar('--chart-tooltip-border') || (isDark ? 'rgba(71,85,105,0.6)' : 'rgba(203,213,225,0.7)')
+    const tooltipText = readVar('--chart-tooltip-text') || (isDark ? '#F1F5F9' : '#0F172A')
+    const shadowColor = isDark ? `rgba(${hexToRgb(primary).join(',')},0.4)` : 'rgba(15,23,42,0.15)'
+    const tooltipShadow = isDark
+      ? `0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06)`
+      : `0 8px 32px rgba(15,23,42,0.12), 0 0 0 1px rgba(255,255,255,0.5)`
 
     return {
-      color: paletteFromPrimary(primary),
+      color: paletteFromPrimary(primary, isDark),
+      isDark,
       backgroundColor: 'transparent',
       textStyle: { color: textPrimary },
       title: { textStyle: { color: textPrimary } },
@@ -75,6 +98,8 @@ export function useEchartsTheme() {
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         textStyle: { color: tooltipText },
+        extraCssText: `border-radius:12px;box-shadow:${tooltipShadow};backdrop-filter:blur(8px);`,
+        padding: 12,
       },
       grid: { borderColor: chartGrid },
       xAxis: {

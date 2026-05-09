@@ -315,6 +315,17 @@
   color: var(--t-dark);
 }
 
+/* Dark mode chart enhancements */
+[data-color-mode="dark"] .echarts-tooltip {
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Dark mode selection refinement */
+[data-color-mode="dark"] ::selection {
+  background: var(--t-muted);
+  color: var(--t-light);
+}
+
 /* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
   *,
