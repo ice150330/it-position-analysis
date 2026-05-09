@@ -20,12 +20,9 @@ const currentTheme = computed(() => themeStore.currentTheme)
         style="background: radial-gradient(ellipse, rgba(var(--t-primary-rgb), 0.25), transparent 70%); filter: blur(60px);"
       />
 
-      <!-- Header placeholder: ensures content never overlaps with fixed Header -->
-      <div class="header-spacer" />
-
       <Header />
 
-      <main class="content">
+      <main class="content pt-[120px]">
         <div class="w-[80vw] max-w-[1400px] mx-auto">
           <RouterView v-slot="{ Component }">
             <Transition name="page" mode="out-in">
@@ -39,11 +36,4 @@ const currentTheme = computed(() => themeStore.currentTheme)
   </div>
 </template>
 
-<style scoped>
-/* Spacer occupies space in document flow so fixed Header never covers content */
-.header-spacer {
-  height: 120px;
-  flex-shrink: 0;
-  pointer-events: none;
-}
-</style>
+
