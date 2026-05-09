@@ -1,26 +1,26 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    strong?: boolean
+    variant?: 'default' | 'strong' | 'thick' | 'float' | 'kpi'
     hoverEffect?: boolean
-    kpi?: boolean
   }>(),
   {
-    strong: false,
+    variant: 'thick',
     hoverEffect: true,
-    kpi: false,
   }
 )
 </script>
 
 <template>
   <div
-    class="glass-thick"
-    :class="{
-      'glass-strong': strong,
-      'hover': hoverEffect,
-      'kpi-card': kpi,
-    }"
+    :class="[
+      variant === 'default' ? 'glass' :
+      variant === 'strong' ? 'glass-thick glass-strong' :
+      variant === 'thick' ? 'glass-thick' :
+      variant === 'float' ? 'glass-float' :
+      'glass-thick kpi-card',
+      { 'hover': hoverEffect },
+    ]"
   >
     <slot />
   </div>

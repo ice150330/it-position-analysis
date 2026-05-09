@@ -218,7 +218,7 @@ function onTabChange(tab: string) {
             </div>
           </div>
 
-          <GlassCard v-if="predictResult" class="p-6 flex flex-col items-center justify-center text-center" kpi>
+          <GlassCard v-if="predictResult" class="p-6 flex flex-col items-center justify-center text-center" variant="kpi">
             <div class="text-sm text-secondary-text mb-2">预测薪资范围</div>
             <div class="text-3xl font-bold text-theme-primary tabular-nums"
             >
@@ -242,15 +242,15 @@ function onTabChange(tab: string) {
           </div>
           <template v-else-if="clusterData">
             <div class="grid grid-cols-3 gap-4">
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">聚类数量</div>
                 <div class="text-2xl font-bold text-theme-primary">{{ clusterData.n_clusters }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">数据点数</div>
                 <div class="text-2xl font-bold text-theme-primary">{{ clusterData.scatter_data.length }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">总职位数</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   {{ clusterData.clusters.reduce((s, c) => s + c.count, 0) }}
@@ -258,7 +258,7 @@ function onTabChange(tab: string) {
               </GlassCard>
             </div>
             <div class="grid grid-cols-3 gap-4">
-              <GlassCard class="p-4" strong>
+              <GlassCard class="p-4" variant="strong">
                 <div class="text-sm font-semibold text-theme-dark mb-3">聚类散点图</div>
                 <VChart :option="clusterScatterOption" style="height: 300px;" autoresize />
               </GlassCard>

@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watchEffect, provide } from 'vue'
 import VChart from 'vue-echarts'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import ChartCard from '@/shared/ui/chart/ChartCard.vue'
 import { useEchartsTheme } from '@/shared/composables/useEchartsTheme'
@@ -13,8 +9,6 @@ import {
   Briefcase, DollarSign, Building2, MapPin,
   TrendingUp, Code2, Users,
 } from 'lucide-vue-next'
-
-use([CanvasRenderer, BarChart, GridComponent, TooltipComponent, LegendComponent])
 
 // Add page-specific header content
 provide('headerInfo', {
@@ -128,7 +122,7 @@ const kpis = [
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-4 gap-5">
-      <GlassCard v-for="kpi in kpis" :key="kpi.label" class="p-5" kpi>
+      <GlassCard v-for="kpi in kpis" :key="kpi.label" class="p-5" variant="kpi">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-2xl flex items-center justify-center card-icon-gradient">
             <component :is="kpi.icon" class="w-7 h-7 text-white" stroke-width="2" />
@@ -147,17 +141,15 @@ const kpis = [
 
     <!-- Charts Row -->
     <section class="grid grid-cols-2 gap-5">
-      <ChartCard title="城市薪资排行 TOP10" :icon="TrendingUp">
+      <ChartCard title="城市薪资排行 TOP10" :icon="TrendingUp" :loading="loading" :error="error">
         <div class="h-[340px]">
-          <VChart v-if="!loading" :option="cityChartOption" :theme="theme" autoresize />
-          <div v-else class="h-full flex items-center justify-center text-tertiary-text text-sm">加载中...</div>
+          <VChart :option="cityChartOption" :theme="theme" autoresize />
         </div>
       </ChartCard>
 
-      <ChartCard title="技术热度排行" :icon="Code2">
+      <ChartCard title="技术热度排行" :icon="Code2" :loading="loading" :error="error">
         <div class="h-[340px]">
-          <VChart v-if="!loading" :option="techChartOption" :theme="theme" autoresize />
-          <div v-else class="h-full flex items-center justify-center text-tertiary-text text-sm">加载中...</div>
+          <VChart :option="techChartOption" :theme="theme" autoresize />
         </div>
       </ChartCard>
     </section>

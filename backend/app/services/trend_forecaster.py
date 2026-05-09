@@ -3,13 +3,12 @@ Prophet时序趋势预测服务 - Phase 3
 技术栈需求趋势预测
 """
 
-import sqlite3
-import pandas as pd
 from datetime import datetime, timedelta
-from typing import List, Dict, Optional, Tuple
-from collections import defaultdict
-import pickle
 from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
 
 # 尝试导入prophet
 try:
@@ -19,44 +18,45 @@ except ImportError:
     PROPHET_AVAILABLE = False
     print("警告: prophet未安装，将使用简化预测")
 
-from app.database import get_db_connection
+from app.core import DatabaseException, get_db
+
 
 class TrendForecaster:
     """技术趋势预测服务"""
-    
-    def __init__(self):
-        self.models = {}  # 每个技能一个模型
-        self.forecasts = {}
+
+    def __init__(self) -> None:
+        self.models: dict[str, Prophet] = {}  # 每个技能一个模型
+        self.forecasts: dict[str, dict] = {}
         self.is_trained = False
-        
+
         # 模型文件路径
         self.model_dir = Path(__file__).parent.parent.parent / "models"
         self.model_dir.mkdir(exist_ok=True)
         self.forecast_path = self.model_dir / "trend_forecasts.pkl"
-    
+
     def _get_skill_trends(self, skill: str, months: int = 12) -> pd.DataFrame:
         """获取技能历史趋势数据 - 使用真实日期"""
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # 按月份统计职位数量（使用真实date字段）
-        cursor.execute("""
-            SELECT 
-                strftime('%Y-%m', date) as month,
-                COUNT(*) as job_count,
-                ROUND(AVG(salary_avg), 0) as avg_salary
-            FROM jobs
-            WHERE job_name LIKE ? 
-                AND date IS NOT NULL 
-                AND date != ''
-                AND salary_avg > 0
-            GROUP BY strftime('%Y-%m', date)
-            ORDER BY month
-        """, (f"%{skill}%",))
-        
-        rows = cursor.fetchall()
-        conn.close()
-        
+        try:
+            db = get_db()
+            rows = db.execute(
+                """
+                SELECT
+                    strftime('%Y-%m', date) as month,
+                    COUNT(*) as job_count,
+                    ROUND(AVG(salary_avg), 0) as avg_salary
+                FROM jobs
+                WHERE job_name LIKE ?
+                    AND date IS NOT NULL
+                    AND date != ''
+                    AND salary_avg > 0
+                GROUP BY strftime('%Y-%m', date)
+                ORDER BY month
+                """,
+                (f"%{skill}%",)
+            )
+        except Exception as e:
+            raise DatabaseException("获取技能趋势数据失败", details={"skill": skill, "error": str(e)})
+
         # 构建DataFrame
         data = []
         for row in rows:
@@ -64,62 +64,60 @@ class TrendForecaster:
             # 将YYYY-MM格式转换为日期
             try:
                 date = datetime.strptime(date_str + '-01', '%Y-%m-%d')
-            except:
+            except Exception:
                 continue
-            
+
             data.append({
                 'ds': date,
                 'y': row['job_count'],
                 'avg_salary': row['avg_salary']
             })
-        
+
         df = pd.DataFrame(data)
-        
+
         # 如果真实数据不足，使用模拟数据补充
         if len(df) < 6:
             df = self._generate_mock_data(skill, months)
-        
+
         return df
-    
+
     def _generate_mock_data(self, skill: str, months: int) -> pd.DataFrame:
         """生成模拟趋势数据（用于测试）"""
-        np = __import__('numpy')
-        
         base_date = datetime(2024, 1, 1)
         data = []
-        
+
         # 基础值 + 趋势 + 季节性
         base_value = hash(skill) % 500 + 100
         trend = np.linspace(0, 100, months)
-        
+
         for i in range(months):
             date = base_date + timedelta(days=30 * i)
             seasonal = 20 * np.sin(2 * np.pi * i / 12)  # 年度周期
             noise = np.random.normal(0, 10)
-            
+
             value = max(10, base_value + trend[i] + seasonal + noise)
-            
+
             data.append({
                 'ds': date,
                 'y': int(value),
                 'avg_salary': 15000 + int(trend[i] * 50)
             })
-        
+
         return pd.DataFrame(data)
-    
-    def train_skill_model(self, skill: str) -> Dict:
+
+    def train_skill_model(self, skill: str) -> dict[str, Any]:
         """训练单个技能的趋势模型"""
         if not PROPHET_AVAILABLE:
             return {"status": "skipped", "message": "Prophet未安装"}
-        
+
         print(f"训练 {skill} 的趋势模型...")
-        
+
         # 获取历史数据
         df = self._get_skill_trends(skill)
-        
+
         if len(df) < 2:
             return {"status": "failed", "message": "数据不足"}
-        
+
         # 训练Prophet模型
         model = Prophet(
             yearly_seasonality=True,
@@ -127,12 +125,12 @@ class TrendForecaster:
             daily_seasonality=False,
             changepoint_prior_scale=0.05
         )
-        
+
         model.fit(df)
-        
+
         # 保存模型
         self.models[skill] = model
-        
+
         return {
             "status": "trained",
             "skill": skill,
@@ -140,15 +138,15 @@ class TrendForecaster:
             "start_date": df['ds'].min().strftime('%Y-%m-%d'),
             "end_date": df['ds'].max().strftime('%Y-%m-%d')
         }
-    
-    def forecast(self, skill: str, periods: int = 6) -> Dict:
+
+    def forecast(self, skill: str, periods: int = 6) -> dict[str, Any]:
         """
         预测技能未来趋势
-        
+
         Args:
             skill: 技能名称
             periods: 预测月数
-        
+
         Returns:
             预测结果
         """
@@ -157,15 +155,15 @@ class TrendForecaster:
             result = self.train_skill_model(skill)
             if result["status"] == "skipped":
                 return self._simplified_forecast(skill, periods)
-        
+
         model = self.models[skill]
-        
+
         # 生成未来日期
         future = model.make_future_dataframe(periods=periods, freq='MS')
-        
+
         # 预测
         forecast = model.predict(future)
-        
+
         # 提取预测结果
         predictions = []
         for i in range(-periods, 0):
@@ -177,18 +175,18 @@ class TrendForecaster:
                 "upper_bound": int(row['yhat_upper']),
                 "trend": "up" if row['trend'] > 0 else "down"
             })
-        
+
         # 计算增长率
         current = forecast.iloc[-periods-1]['yhat']
         future_val = forecast.iloc[-1]['yhat']
         growth_rate = ((future_val - current) / current * 100) if current > 0 else 0
-        
+
         self.forecasts[skill] = {
             "predictions": predictions,
             "growth_rate": round(growth_rate, 2),
             "confidence": "high" if periods <= 3 else "medium"
         }
-        
+
         return {
             "skill": skill,
             "forecast": predictions,
@@ -197,26 +195,26 @@ class TrendForecaster:
             "predicted_demand": int(future_val),
             "confidence": "high" if periods <= 3 else "medium"
         }
-    
-    def _simplified_forecast(self, skill: str, periods: int) -> Dict:
+
+    def _simplified_forecast(self, skill: str, periods: int) -> dict[str, Any]:
         """简化预测（无Prophet时使用）"""
         df = self._get_skill_trends(skill)
-        
+
         if len(df) < 2:
             return {"skill": skill, "error": "数据不足"}
-        
+
         # 计算平均增长率
         values = df['y'].tolist()
         avg_growth = (values[-1] - values[0]) / len(values) if len(values) > 1 else 0
-        
+
         predictions = []
         last_value = values[-1]
         current_date = df['ds'].max()
-        
+
         for i in range(1, periods + 1):
             date = current_date + timedelta(days=30 * i)
             predicted = int(last_value + avg_growth * i)
-            
+
             predictions.append({
                 "month": date.strftime('%Y-%m'),
                 "predicted_jobs": max(0, predicted),
@@ -224,9 +222,9 @@ class TrendForecaster:
                 "upper_bound": int(predicted * 1.2),
                 "trend": "up" if avg_growth > 0 else "down"
             })
-        
+
         growth_rate = (avg_growth / last_value * 100) if last_value > 0 else 0
-        
+
         return {
             "skill": skill,
             "forecast": predictions,
@@ -236,11 +234,11 @@ class TrendForecaster:
             "confidence": "low",
             "note": "使用简化预测模型"
         }
-    
-    def compare_skills(self, skills: List[str], periods: int = 6) -> Dict:
+
+    def compare_skills(self, skills: list[str], periods: int = 6) -> dict[str, Any]:
         """比较多技能趋势"""
         results = {}
-        
+
         for skill in skills:
             forecast = self.forecast(skill, periods)
             results[skill] = {
@@ -248,14 +246,14 @@ class TrendForecaster:
                 "current_demand": forecast.get("current_demand", 0),
                 "predicted_demand": forecast.get("predicted_demand", 0)
             }
-        
+
         # 排序
         sorted_skills = sorted(
             results.items(),
             key=lambda x: x[1]["growth_rate"],
             reverse=True
         )
-        
+
         return {
             "comparison": [
                 {"skill": skill, **data}
@@ -264,11 +262,11 @@ class TrendForecaster:
             "top_growing": sorted_skills[0][0] if sorted_skills else None,
             "forecast_periods": periods
         }
-    
-    def get_tech_insights(self) -> Dict:
+
+    def get_tech_insights(self) -> dict[str, Any]:
         """获取技术趋势洞察"""
         hot_skills = ['Python', 'AI', 'Java', 'Go', '前端', '大数据']
-        
+
         insights = []
         for skill in hot_skills:
             forecast = self.forecast(skill, periods=3)
@@ -278,17 +276,19 @@ class TrendForecaster:
                     "growth_rate": forecast["growth_rate"],
                     "trend": "hot" if forecast["growth_rate"] > 10 else "stable" if forecast["growth_rate"] > 0 else "declining"
                 })
-        
+
         insights.sort(key=lambda x: x["growth_rate"], reverse=True)
-        
+
         return {
             "insights": insights,
             "generated_at": datetime.now().strftime('%Y-%m-%d %H:%M'),
             "top_trending": [i["skill"] for i in insights[:3] if i["trend"] == "hot"]
         }
 
+
 # 全局实例
-_forecaster = None
+_forecaster: TrendForecaster | None = None
+
 
 def get_trend_forecaster() -> TrendForecaster:
     """获取趋势预测器实例"""

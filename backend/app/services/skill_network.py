@@ -3,69 +3,71 @@
 构建技能共现网络，推荐相关技能
 """
 
-import sqlite3
+from collections import defaultdict
+from typing import Any
+
 import networkx as nx
-from typing import List, Dict, Tuple, Set
-from collections import defaultdict, Counter
-from app.database import get_db_connection
+
+from app.core import DatabaseException, get_db
 from app.services.feature_encoder import FeatureEncoder
+
 
 class SkillNetworkService:
     """技能网络服务"""
-    
+
     # 使用FeatureEncoder的统一技能关键词
     SKILL_KEYWORDS = {kw: [kw.lower()] for kw in FeatureEncoder.TECH_KEYWORDS}
-    
-    def __init__(self):
+
+    def __init__(self) -> None:
         self.graph = nx.Graph()
-        self.skill_cooccurrence = defaultdict(lambda: defaultdict(int))
+        self.skill_cooccurrence: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         self._network_built = False  # 懒加载标记
 
-    def _ensure_network(self):
+    def _ensure_network(self) -> None:
         """确保网络已构建（懒加载入口）"""
         if not self._network_built:
             self._build_network()
             self._network_built = True
 
-    def _extract_skills_from_text(self, text: str) -> Set[str]:
+    def _extract_skills_from_text(self, text: str) -> set[str]:
         """从文本中提取技能关键词 - 使用FeatureEncoder"""
         return FeatureEncoder.extract_tech_keywords(text)
-    
-    def _build_network(self):
+
+    def _build_network(self) -> None:
         """构建技能关联网络"""
         print("构建技能关联网络...")
-        
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute("SELECT job_name FROM jobs WHERE job_name IS NOT NULL")
-        jobs = cursor.fetchall()
-        conn.close()
-        
+
+        try:
+            db = get_db()
+            rows = db.execute("SELECT job_name FROM jobs WHERE job_name IS NOT NULL")
+        except Exception as e:
+            raise DatabaseException("构建技能网络失败", details={"error": str(e)})
+
         # 统计技能共现
-        for job in jobs:
-            job_name = job['job_name']
+        for row in rows:
+            job_name = row['job_name']
             skills = self._extract_skills_from_text(job_name)
-            
+
             # 更新共现矩阵
             for skill1 in skills:
                 for skill2 in skills:
                     if skill1 != skill2:
                         self.skill_cooccurrence[skill1][skill2] += 1
-        
+
         # 构建NetworkX图
         for skill1, connections in self.skill_cooccurrence.items():
             for skill2, count in connections.items():
                 if count >= 5:  # 最少共现次数
                     self.graph.add_edge(skill1, skill2, weight=count)
-        
+
         print(f"技能网络构建完成: {self.graph.number_of_nodes()} 个节点, {self.graph.number_of_edges()} 条边")
-    
-    def get_related_skills(self, skill: str, limit: int = 5) -> List[Dict]:
+
+    def get_related_skills(self, skill: str, limit: int = 5) -> list[dict[str, Any]]:
         """获取相关技能"""
         self._ensure_network()
         if skill not in self.skill_cooccurrence:
             return []
-        
+
         # 获取共现次数最高的相关技能
         related = []
         for other_skill, count in self.skill_cooccurrence[skill].items():
@@ -75,19 +77,19 @@ class SkillNetworkService:
                     "cooccurrence": count,
                     "score": count  # 可以添加更多权重计算
                 })
-        
+
         # 排序并限制数量
         related.sort(key=lambda x: x["cooccurrence"], reverse=True)
         return related[:limit]
-    
-    def get_skill_network(self, center_skill: str, depth: int = 1) -> Dict:
+
+    def get_skill_network(self, center_skill: str, depth: int = 1) -> dict[str, Any]:
         """
         获取技能网络数据（用于可视化）
-        
+
         Args:
             center_skill: 中心技能
             depth: 网络深度 (1-2)
-        
+
         Returns:
             {
                 "nodes": [{"id": "Python", "name": "Python", "category": "语言"}, ...],
@@ -97,15 +99,15 @@ class SkillNetworkService:
         self._ensure_network()
         if center_skill not in self.graph:
             return {"nodes": [], "edges": []}
-        
+
         nodes = set([center_skill])
         edges = []
-        
+
         # 获取指定深度的邻居
         if depth == 1:
             neighbors = list(self.graph.neighbors(center_skill))
             nodes.update(neighbors)
-            
+
             for neighbor in neighbors:
                 weight = self.graph[center_skill][neighbor].get('weight', 1)
                 edges.append({
@@ -113,7 +115,7 @@ class SkillNetworkService:
                     "target": neighbor,
                     "weight": weight
                 })
-        
+
         elif depth == 2:
             # 获取邻居的邻居
             for neighbor in self.graph.neighbors(center_skill):
@@ -124,7 +126,7 @@ class SkillNetworkService:
                     "target": neighbor,
                     "weight": weight
                 })
-                
+
                 for neighbor2 in self.graph.neighbors(neighbor):
                     if neighbor2 != center_skill:
                         nodes.add(neighbor2)
@@ -134,7 +136,7 @@ class SkillNetworkService:
                             "target": neighbor2,
                             "weight": weight2
                         })
-        
+
         # 分类信息
         category_map = {
             'Python': '语言', 'Java': '语言', 'Go': '语言', 'C++': '语言',
@@ -147,7 +149,7 @@ class SkillNetworkService:
             'Docker': '运维', 'Kubernetes': '运维', 'Linux': '运维', 'Jenkins': '运维',
             '大数据': '大数据', '前端': '前端', '后端': '后端', '运维': '运维',
         }
-        
+
         node_list = []
         for node in nodes:
             node_list.append({
@@ -156,7 +158,7 @@ class SkillNetworkService:
                 "category": category_map.get(node, '其他'),
                 "is_center": node == center_skill
             })
-        
+
         return {
             "center": center_skill,
             "nodes": node_list,
@@ -164,8 +166,8 @@ class SkillNetworkService:
             "total_nodes": len(node_list),
             "total_edges": len(edges)
         }
-    
-    def recommend_skill_path(self, current_skills: List[str], target_skill: str) -> List[Dict]:
+
+    def recommend_skill_path(self, current_skills: list[str], target_skill: str) -> list[dict[str, Any]]:
         """
         推荐技能学习路径
 
@@ -173,18 +175,18 @@ class SkillNetworkService:
         """
         self._ensure_network()
         path = []
-        
+
         # 找到与目标技能最相关的当前技能
         best_connection = None
         best_score = 0
-        
+
         for skill in current_skills:
             if skill in self.skill_cooccurrence and target_skill in self.skill_cooccurrence[skill]:
                 score = self.skill_cooccurrence[skill][target_skill]
                 if score > best_score:
                     best_score = score
                     best_connection = skill
-        
+
         if best_connection:
             # 找到中间技能（与两者都相关的技能）
             intermediate = []
@@ -195,13 +197,13 @@ class SkillNetworkService:
                         self.skill_cooccurrence[target_skill][skill]
                     )
                     intermediate.append({"skill": skill, "relevance": score})
-            
+
             intermediate.sort(key=lambda x: x["relevance"], reverse=True)
-            
+
             path = [
                 {"step": 1, "skill": best_connection, "action": "强化", "reason": "与目标技能相关度最高"},
             ]
-            
+
             if intermediate:
                 path.append({
                     "step": 2,
@@ -209,21 +211,21 @@ class SkillNetworkService:
                     "action": "学习",
                     "reason": f"作为{best_connection}和{target_skill}的桥梁"
                 })
-            
+
             path.append({
                 "step": len(path) + 1,
                 "skill": target_skill,
                 "action": "目标",
                 "reason": "最终目标技能"
             })
-        
+
         return path
-    
-    def get_popular_skill_combinations(self, limit: int = 10) -> List[Dict]:
+
+    def get_popular_skill_combinations(self, limit: int = 10) -> list[dict[str, Any]]:
         """获取热门技能组合"""
         self._ensure_network()
         combinations = []
-        
+
         for skill1, connections in self.skill_cooccurrence.items():
             for skill2, count in connections.items():
                 if skill1 < skill2 and count >= 10:  # 避免重复，最少10次共现
@@ -232,10 +234,10 @@ class SkillNetworkService:
                         "cooccurrence": count,
                         "category": f"{self._get_category(skill1)} + {self._get_category(skill2)}"
                     })
-        
+
         combinations.sort(key=lambda x: x["cooccurrence"], reverse=True)
         return combinations[:limit]
-    
+
     def _get_category(self, skill: str) -> str:
         """获取技能分类"""
         category_map = {
@@ -247,8 +249,10 @@ class SkillNetworkService:
         }
         return category_map.get(skill, '其他')
 
+
 # 服务实例
-_skill_network = None
+_skill_network: SkillNetworkService | None = None
+
 
 def get_skill_network_service() -> SkillNetworkService:
     """获取技能网络服务实例"""

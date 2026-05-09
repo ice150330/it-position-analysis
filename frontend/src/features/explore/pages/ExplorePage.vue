@@ -232,21 +232,21 @@ const remoteJobs = computed(() => {
           <template v-else-if="overviewData">
             <!-- KPI行 -->
             <div class="grid grid-cols-4 gap-4">
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">总公司数</div>
                 <div class="text-2xl font-bold text-theme-primary">{{ overviewData.statistics.total_companies }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">总职位数</div>
                 <div class="text-2xl font-bold text-theme-primary">{{ overviewData.statistics.total_jobs }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">平均薪资</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   ¥{{ (overviewData.statistics.avg_salary/1000).toFixed(1) }}k
                 </div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">远程平均薪资</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   ¥{{ (overviewData.statistics.remote_avg_salary/1000).toFixed(1) }}k

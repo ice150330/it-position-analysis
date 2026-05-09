@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, provide } from 'vue'
 import VChart from 'vue-echarts'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
 import GlassCard from '@/shared/ui/glass/GlassCard.vue'
 import GlassButton from '@/shared/ui/glass/GlassButton.vue'
 import TabBar from '@/shared/ui/tab/TabBar.vue'
@@ -15,8 +11,6 @@ import {
 } from 'lucide-vue-next'
 import { getCitySalary, getExpSalary, getSalaryDistribution, getTechTrends } from '@/shared/api'
 import type { CitySalary, ExpSalary, SalaryDistribution, TechTrend } from '@/shared/types'
-
-use([CanvasRenderer, BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent])
 
 // Add page-specific header content
 provide('headerInfo', {
@@ -243,7 +237,7 @@ function accentStyle(accent: string) {
 
     <!-- Summary -->
     <div class="grid grid-cols-4 gap-5">
-      <GlassCard v-for="s in summaries" :key="s.label" class="p-5" kpi>
+      <GlassCard v-for="s in summaries" :key="s.label" class="p-5" variant="kpi">
         <div class="flex items-center gap-4">
           <component :is="s.icon" class="w-6 h-6" :class="s.accent === 'primary' ? 'card-icon-glow' : ''" :style="s.accent !== 'primary' ? accentStyle(s.accent) : {}" stroke-width="2" />
           <div>

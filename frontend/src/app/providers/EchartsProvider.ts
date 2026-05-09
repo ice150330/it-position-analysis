@@ -6,6 +6,8 @@ import {
   TooltipComponent,
   LegendComponent,
   TitleComponent,
+  ToolboxComponent,
+  DataZoomComponent,
   MarkPointComponent,
   MarkLineComponent,
 } from 'echarts/components'
@@ -22,6 +24,8 @@ export function registerEcharts() {
     TooltipComponent,
     LegendComponent,
     TitleComponent,
+    ToolboxComponent,
+    DataZoomComponent,
     MarkPointComponent,
     MarkLineComponent,
   ])

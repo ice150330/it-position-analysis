@@ -3,12 +3,13 @@
 提供地理坐标和热力值数据
 """
 
-import sqlite3
-from typing import List, Dict
-from app.database import get_db_connection
+import math
+from typing import Any
+
+from app.core import DatabaseException, get_db
 
 # 城市地理坐标数据
-CITY_COORDINATES = {
+CITY_COORDINATES: dict[str, dict[str, float | int]] = {
     # 一线城市
     "北京": {"lng": 116.4074, "lat": 39.9042, "level": 1},
     "上海": {"lng": 121.4737, "lat": 31.2304, "level": 1},
@@ -45,11 +46,12 @@ CITY_COORDINATES = {
     "福州": {"lng": 119.2965, "lat": 26.0745, "level": 3},
 }
 
+
 class MapDataService:
     """地图数据服务"""
-    
+
     @staticmethod
-    def get_heatmap_data(metric: str = "avg_salary") -> Dict:
+    def get_heatmap_data(metric: str = "avg_salary") -> dict[str, Any]:
         """
         获取城市热力图数据
 
@@ -78,24 +80,23 @@ class MapDataService:
                 ]
             }
         """
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        # 获取各城市统计数据
-        cursor.execute("""
-            SELECT
-                area as city,
-                COUNT(*) as job_count,
-                ROUND(AVG(salary_avg), 0) as avg_salary,
-                ROUND(AVG(salary_max - salary_min), 0) as salary_range
-            FROM jobs
-            WHERE area IN ({})
-            GROUP BY area
-        """.format(','.join(['?' for _ in CITY_COORDINATES])),
-            list(CITY_COORDINATES.keys()))
-
-        rows = cursor.fetchall()
-        conn.close()
+        try:
+            db = get_db()
+            rows = db.execute(
+                """
+                SELECT
+                    area as city,
+                    COUNT(*) as job_count,
+                    ROUND(AVG(salary_avg), 0) as avg_salary,
+                    ROUND(AVG(salary_max - salary_min), 0) as salary_range
+                FROM jobs
+                WHERE area IN ({})
+                GROUP BY area
+                """.format(','.join(['?' for _ in CITY_COORDINATES])),
+                list(CITY_COORDINATES.keys())
+            )
+        except Exception as e:
+            raise DatabaseException("查询地图热力图数据失败", details={"metric": metric, "error": str(e)})
 
         # growth_rate 为模拟数据，需要在响应中明确标注
         is_mock = (metric == "growth_rate")
@@ -138,52 +139,57 @@ class MapDataService:
             "data": heatmap_data,
             "total_cities": len(heatmap_data)
         }
-    
+
     @staticmethod
-    def get_city_detail(city_name: str) -> Dict:
+    def get_city_detail(city_name: str) -> dict[str, Any]:
         """获取城市详细信息"""
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # 基础统计
-        cursor.execute("""
-            SELECT 
-                COUNT(*) as job_count,
-                ROUND(AVG(salary_avg), 0) as avg_salary,
-                MIN(salary_avg) as min_salary,
-                MAX(salary_avg) as max_salary
-            FROM jobs
-            WHERE area = ?
-        """, (city_name,))
-        
-        stats = cursor.fetchone()
-        
-        # 热门职位
-        cursor.execute("""
-            SELECT job_name, salary_avg, company_name
-            FROM jobs
-            WHERE area = ?
-            ORDER BY salary_avg DESC
-            LIMIT 5
-        """, (city_name,))
-        
-        top_jobs = [dict(row) for row in cursor.fetchall()]
-        
-        # 经验分布
-        cursor.execute("""
-            SELECT job_exp_clean, COUNT(*) as count, ROUND(AVG(salary_avg), 0) as avg
-            FROM jobs
-            WHERE area = ?
-            GROUP BY job_exp_clean
-            ORDER BY count DESC
-        """, (city_name,))
-        
-        exp_distribution = [dict(row) for row in cursor.fetchall()]
-        
-        conn.close()
-        
+        try:
+            db = get_db()
+
+            # 基础统计
+            stats = db.execute_one(
+                """
+                SELECT
+                    COUNT(*) as job_count,
+                    ROUND(AVG(salary_avg), 0) as avg_salary,
+                    MIN(salary_avg) as min_salary,
+                    MAX(salary_avg) as max_salary
+                FROM jobs
+                WHERE area = ?
+                """,
+                (city_name,)
+            )
+
+            # 热门职位
+            top_jobs_rows = db.execute(
+                """
+                SELECT job_name, salary_avg, company_name
+                FROM jobs
+                WHERE area = ?
+                ORDER BY salary_avg DESC
+                LIMIT 5
+                """,
+                (city_name,)
+            )
+            top_jobs = [dict(row) for row in top_jobs_rows]
+
+            # 经验分布
+            exp_distribution_rows = db.execute(
+                """
+                SELECT job_exp_clean, COUNT(*) as count, ROUND(AVG(salary_avg), 0) as avg
+                FROM jobs
+                WHERE area = ?
+                GROUP BY job_exp_clean
+                ORDER BY count DESC
+                """,
+                (city_name,)
+            )
+            exp_distribution = [dict(row) for row in exp_distribution_rows]
+        except Exception as e:
+            raise DatabaseException("查询城市详情失败", details={"city": city_name, "error": str(e)})
+
         coord = CITY_COORDINATES.get(city_name, {})
-        
+
         return {
             "city": city_name,
             "coordinates": coord,
@@ -191,46 +197,46 @@ class MapDataService:
             "top_jobs": top_jobs,
             "exp_distribution": exp_distribution
         }
-    
+
     @staticmethod
-    def get_nearby_cities(city_name: str, radius: float = 200) -> List[Dict]:
+    def get_nearby_cities(city_name: str, radius: float = 200.0) -> list[dict[str, Any]]:
         """
         获取附近城市（基于距离计算）
-        
+
         Args:
             city_name: 中心城市
             radius: 半径(km)
         """
-        import math
-        
         if city_name not in CITY_COORDINATES:
             return []
-        
+
         center = CITY_COORDINATES[city_name]
         center_lng, center_lat = center["lng"], center["lat"]
-        
+
         nearby = []
         for name, coord in CITY_COORDINATES.items():
             if name == city_name:
                 continue
-            
+
             # 简化距离计算（不考虑地球曲率）
             dx = (coord["lng"] - center_lng) * 111 * math.cos(math.radians(center_lat))
             dy = (coord["lat"] - center_lat) * 111
             distance = math.sqrt(dx**2 + dy**2)
-            
+
             if distance <= radius:
                 nearby.append({
                     "name": name,
                     "distance": round(distance, 1),
                     "coordinates": coord
                 })
-        
+
         nearby.sort(key=lambda x: x["distance"])
         return nearby
 
+
 # 服务实例
-_map_service = None
+_map_service: MapDataService | None = None
+
 
 def get_map_service() -> MapDataService:
     """获取地图数据服务实例"""

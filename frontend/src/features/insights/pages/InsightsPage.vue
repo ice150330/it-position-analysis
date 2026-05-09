@@ -197,14 +197,14 @@ function onTabChange(tab: string) {
           </div>
           <template v-else-if="forecastData">
             <div class="grid grid-cols-3 gap-4">
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">当前热门度</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   {{ forecastData.forecasts[forecastData.forecasts.length - 1]?.predicted_count ?? 0 }}
                 </div>
                 <div class="text-xs text-secondary-text mt-1">个相关职位</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">预测趋势</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   {{ forecastData.forecasts.length > 1 &&
@@ -212,7 +212,7 @@ function onTabChange(tab: string) {
                       forecastData.forecasts[0].predicted_count ? '↑ 上升' : '↓ 下降' }}
                 </div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">置信度</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   {{ (forecastData.forecasts[forecastData.forecasts.length - 1]?.confidence * 100).toFixed(0) }}%
@@ -286,17 +286,17 @@ function onTabChange(tab: string) {
 
           <template v-if="careerData">
             <div class="grid grid-cols-3 gap-4">
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">目标薪资范围</div>
                 <div class="text-lg font-bold text-theme-primary">
                   ¥{{ (careerData.estimated_salary_range.min/1000).toFixed(0) }}k - ¥{{ (careerData.estimated_salary_range.max/1000).toFixed(0) }}k
                 </div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">预计时间</div>
                 <div class="text-lg font-bold text-theme-primary">{{ careerData.estimated_time }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">技能差距</div>
                 <div class="text-lg font-bold text-theme-primary">{{ careerData.skill_gaps.length }} 项</div>
               </GlassCard>

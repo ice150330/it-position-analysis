@@ -9,11 +9,14 @@ XGBoost薪资预测模型 - Phase 2
 - 技术栈编码 (多热编码)
 """
 
-import sqlite3
-import numpy as np
-from typing import List, Dict, Tuple, Optional
 import pickle
 from pathlib import Path
+from typing import Any
+
+import numpy as np
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 # 尝试导入xgboost，如果未安装则使用备用方案
 try:
@@ -24,26 +27,21 @@ except ImportError:
     print("警告: xgboost未安装，将使用RandomForest作为备选")
     from sklearn.ensemble import RandomForestRegressor
 
-from sklearn.preprocessing import LabelEncoder, StandardScaler
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_absolute_error, r2_score
-
-from app.database import get_db_connection
+from app.core import DatabaseException, get_db, get_settings
 from app.services.feature_encoder import FeatureEncoder
+
 
 class SalaryPredictorV2:
     """v2.0 薪资预测模型 - XGBoost集成学习"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.model = None
         self.scaler = StandardScaler()
-        self.label_encoders = {}
-        self.city_encoder = LabelEncoder()
-        self.tech_encoder = LabelEncoder()
         self.is_trained = False
 
-        # 模型文件路径
-        self.model_dir = Path(__file__).parent.parent.parent / "models"
+        # 模型文件路径 - 使用 settings
+        settings = get_settings()
+        self.model_dir = settings.project_root / settings.model_path
         self.model_dir.mkdir(exist_ok=True)
         self.model_path = self.model_dir / "salary_predictor_v2.pkl"
 
@@ -55,7 +53,7 @@ class SalaryPredictorV2:
         """获取学历等级 (1-4) - 使用FeatureEncoder"""
         return FeatureEncoder.encode_education(edu)
 
-    def _extract_features(self, jobs: List[Dict]) -> Tuple[np.ndarray, np.ndarray]:
+    def _extract_features(self, jobs: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
         """从职位数据提取特征 - 使用FeatureEncoder"""
         features = []
         targets = []
@@ -84,7 +82,7 @@ class SalaryPredictorV2:
 
         return np.array(features), np.array(targets)
 
-    def train(self, force_retrain: bool = False) -> Dict:
+    def train(self, force_retrain: bool = False) -> dict[str, Any]:
         """训练模型"""
         if self.is_trained and not force_retrain and self.model_path.exists():
             print("模型已存在，加载缓存...")
@@ -94,15 +92,16 @@ class SalaryPredictorV2:
         print("开始训练薪资预测模型...")
 
         # 获取训练数据
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute("""
-            SELECT job_name, job_exp_clean, job_edu, area, salary_avg
-            FROM jobs
-            WHERE salary_avg > 0 AND salary_avg < 100000
-        """)
-        jobs = [dict(row) for row in cursor.fetchall()]
-        conn.close()
+        try:
+            db = get_db()
+            rows = db.execute("""
+                SELECT job_name, job_exp_clean, job_edu, area, salary_avg
+                FROM jobs
+                WHERE salary_avg > 0 AND salary_avg < 100000
+            """)
+            jobs = [dict(row) for row in rows]
+        except Exception as e:
+            raise DatabaseException("获取训练数据失败", details={"error": str(e)})
 
         print(f"训练数据: {len(jobs)} 条职位")
 
@@ -156,7 +155,7 @@ class SalaryPredictorV2:
         }
 
     def predict(self, experience: int, education: int, city: str,
-                tech_stack: List[str]) -> Dict:
+                tech_stack: list[str]) -> dict[str, Any]:
         """预测薪资"""
         if not self.is_trained:
             self.train()
@@ -192,7 +191,7 @@ class SalaryPredictorV2:
             }
         }
 
-    def _save_model(self):
+    def _save_model(self) -> None:
         """保存模型"""
         with open(self.model_path, 'wb') as f:
             pickle.dump({
@@ -202,7 +201,7 @@ class SalaryPredictorV2:
             }, f)
         print(f"模型已保存: {self.model_path}")
 
-    def _load_model(self):
+    def _load_model(self) -> None:
         """加载模型"""
         with open(self.model_path, 'rb') as f:
             data = pickle.load(f)
@@ -211,7 +210,7 @@ class SalaryPredictorV2:
             self.is_trained = data['is_trained']
         print(f"模型已加载: {self.model_path}")
 
-    def get_feature_importance(self) -> List[Dict]:
+    def get_feature_importance(self) -> list[dict[str, Any]]:
         """获取特征重要性"""
         if not self.is_trained:
             return []
@@ -233,8 +232,10 @@ class SalaryPredictorV2:
             for name, imp in zip(feature_names, importance)
         ]
 
+
 # 全局模型实例
-_predictor = None
+_predictor: SalaryPredictorV2 | None = None
+
 
 def get_salary_predictor() -> SalaryPredictorV2:
     """获取薪资预测模型实例"""

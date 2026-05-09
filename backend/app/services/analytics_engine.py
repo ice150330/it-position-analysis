@@ -2,58 +2,22 @@
 深度数据分析引擎 v3
 提供城市、薪资、经验、技术栈等多维度分析
 """
+from typing import Dict, Any
+
 import numpy as np
 import pandas as pd
-import time
-import threading
-from typing import Dict, Any, List, Optional
-from collections import Counter
 
+from app.common import SimpleCache
+from app.core import get_db, DatabaseException
 from app.services.feature_encoder import FeatureEncoder
 
-# Simple thread-safe cache with expiration
-class CacheEntry:
-    def __init__(self, data, expire_time):
-        self.data = data
-        self.expire_time = expire_time
-
-    def is_expired(self):
-        return time.time() > self.expire_time
-
-class SimpleCache:
-    def __init__(self, ttl_seconds: int = 300):
-        self._cache: Dict[str, CacheEntry] = {}
-        self._lock = threading.Lock()
-        self._ttl = ttl_seconds
-
-    def get(self, key: str) -> Optional[pd.DataFrame]:
-        with self._lock:
-            if key in self._cache:
-                entry = self._cache[key]
-                if not entry.is_expired():
-                    return entry.data
-                else:
-                    del self._cache[key]
-        return None
-
-    def set(self, key: str, data: pd.DataFrame):
-        with self._lock:
-            self._cache[key] = CacheEntry(data, time.time() + self._ttl)
-
-    def clear(self):
-        with self._lock:
-            self._cache = {}
-
 # Global cache instance - 5 minutes TTL
-_jobs_cache = SimpleCache(ttl_seconds=300)
+_jobs_cache = SimpleCache(default_ttl=300)
+
 
 class AnalyticsEngine:
-    def __init__(self):
+    def __init__(self) -> None:
         pass
-
-    def _get_db(self):
-        from app.database import get_db_connection
-        return get_db_connection()
 
     def _get_jobs_df(self, use_cache: bool = True) -> pd.DataFrame:
         """获取职位数据 - 使用缓存优化性能，5分钟过期"""
@@ -65,11 +29,17 @@ class AnalyticsEngine:
             if cached_df is not None:
                 return cached_df
 
-        conn = self._get_db()
-        cursor = conn.execute("SELECT * FROM jobs WHERE salary_avg IS NOT NULL")
-        rows = cursor.fetchall()
-        df = pd.DataFrame(rows, columns=[col[0] for col in cursor.description])
-        # Don't close connection - it's cached
+        try:
+            db = get_db()
+            with db.get_db() as conn:
+                cursor = conn.execute("SELECT * FROM jobs WHERE salary_avg IS NOT NULL")
+                rows = cursor.fetchall()
+                if rows:
+                    df = pd.DataFrame(rows, columns=[col[0] for col in cursor.description])
+                else:
+                    df = pd.DataFrame(columns=[col[0] for col in cursor.description])
+        except Exception as e:
+            raise DatabaseException("获取职位数据失败", details={"error": str(e)})
 
         # Store in cache
         if use_cache:
@@ -77,7 +47,7 @@ class AnalyticsEngine:
 
         return df
 
-    def invalidate_cache(self):
+    def invalidate_cache(self) -> None:
         """手动失效缓存"""
         _jobs_cache.clear()
 
@@ -173,8 +143,8 @@ class AnalyticsEngine:
 
     def get_tech_analytics(self, limit: int = 20) -> Dict[str, Any]:
         df = self._get_jobs_df()
-        tech_salary = {}
-        tech_count = {}
+        tech_salary: dict[str, float] = {}
+        tech_count: dict[str, int] = {}
 
         for tech in FeatureEncoder.TECH_KEYWORDS[:30]:
             tech_jobs = df[df['job_name'].str.contains(tech, case=False, na=False)]
@@ -220,9 +190,10 @@ class AnalyticsEngine:
 
 
 # Global instance
-_analytics_engine = None
+_analytics_engine: AnalyticsEngine | None = None
 
-def get_analytics_engine():
+
+def get_analytics_engine() -> AnalyticsEngine:
     global _analytics_engine
     if _analytics_engine is None:
         _analytics_engine = AnalyticsEngine()

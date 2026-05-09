@@ -259,17 +259,17 @@ const availableTechs = computed(() => {
           <template v-else-if="cityData">
             <!-- KPI -->
             <div class="grid grid-cols-3 gap-4">
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">对比城市数</div>
                 <div class="text-2xl font-bold text-theme-primary">{{ selectedCities.length }}</div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">平均薪资差距</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   ¥{{ Math.round((cityData.cities.find(c => c.city === selectedCities[0])?.avg_salary || 0) / 1000) - Math.round((cityData.cities.find(c => c.city === selectedCities[selectedCities.length - 1])?.avg_salary || 0) / 1000) }}k
                 </div>
               </GlassCard>
-              <GlassCard class="p-4" kpi>
+              <GlassCard class="p-4" variant="kpi">
                 <div class="text-xs text-secondary-text">最高薪资城市</div>
                 <div class="text-2xl font-bold text-theme-primary">
                   {{ [...cityData.cities].sort((a, b) => b.avg_salary - a.avg_salary)[0]?.city || '-' }}
